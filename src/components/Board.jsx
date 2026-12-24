@@ -6,44 +6,55 @@ import '@lichess-org/chessground/assets/chessground.base.css'
 import '@lichess-org/chessground/assets/chessground.brown.css'
 import '@lichess-org/chessground/assets/chessground.cburnett.css'
 
+// Build a map of "from square" -> [legal "to" squares]
 function getLegalMoves(chess) {
-    const dests = new Map()
-    for (const move of chess.moves({ verbose: true })) {
-        if (!dests.has(move.from)) dests.set(move.from, [])
-        dests.get(move.from).push(move.to)
-    }
-    return dests
+  const dests = new Map()
+  for (const move of chess.moves({ verbose: true })) {
+    if (!dests.has(move.from)) dests.set(move.from, [])
+    dests.get(move.from).push(move.to)
+  }
+  return dests
 }
 
-export default function Board({ fen, orientation = 'white', lastMove, onMove }) {
-    const elementRef = useRef(null)
-    const groundRef = useRef(null)
+export default function Board({
+  fen,
+  orientation = 'white',
+  lastMove,
+  onMove,
+  interactive = true,
+  arrows = [],
+}) {
+  const elementRef = useRef(null) // the <div> on the page
+  const groundRef = useRef(null) // the chessground instance
 
-    useEffect(() => {
-        groundRef.current = Chessground(elementRef.current)
-        return () => groundRef.current.destroy()
-    }, [])
+  // 1. Create the board once, and clean it up when removed
+  useEffect(() => {
+    groundRef.current = Chessground(elementRef.current)
+    return () => groundRef.current.destroy()
+  }, [])
 
-    useEffect(() => {
-        const chess = new Chess(fen)
-        const turn = chess.turn() === 'w' ? 'white' : 'black'
+  // 2. Update the board whenever the props change
+  useEffect(() => {
+    const chess = new Chess(fen)
+    const turn = chess.turn() === 'w' ? 'white' : 'black'
 
-        groundRef.current.set({
-            fen,
-            orientation,
-            lastMove,
-            turnColor: turn,
-            check: chess.inCheck(),
-            movable: {
-                free: false, // only allow the moves listed in dests
-                color: turn,
-                dests: getLegalMoves(chess),
-                events: {
-                    after: (from, to) => onMove(from, to),
-                },
-            },
-        })
-    }, [fen, orientation, lastMove, onMove])
+    groundRef.current.set({
+      fen,
+      orientation,
+      lastMove,
+      turnColor: turn,
+      check: chess.inCheck(),
+      movable: {
+        free: false, // only allow the moves listed in dests
+        color: interactive ? turn : undefined, // undefined locks the board
+        dests: getLegalMoves(chess),
+        events: {
+          after: (from, to) => onMove(from, to),
+        },
+      },
+      drawable: { autoShapes: arrows },
+    })
+  }, [fen, orientation, lastMove, onMove, interactive, arrows])
 
-    return <div ref={elementRef} style={{width: 'min(90vw, 480px)', aspectRatio: '1' }} />
+  return <div ref={elementRef} style={{ width: 'min(90vw, 480px)', aspectRatio: '1' }} />
 }

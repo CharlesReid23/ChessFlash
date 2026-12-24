@@ -1,17 +1,11 @@
-import { useState } from "react";
-import { Chess } from "chess.js";
-import Board from "./components/Board";
+import { useState } from 'react'
+import Flashcard from './components/Flashcard'
+import deck from './data/sample-deck.json'
 
 export default function App() {
-  const [fen, setFen] = useState(new Chess().fen())
-  const [lastMove, setLastMove] = useState()
+  const [turn, setTurn] = useState(0)
+  const card = deck[turn % deck.length] // loops back to the start
 
-  function handleMove(from, to) {
-    const chess = new chess(fen)
-    chess.move({ from, to, promotion: 'q' })
-    setFen(chess.fen())
-    setLastMove([from, to])
-  }
-
-  return <Board fen={fen} lastMove={lastMove} onMove={handleMove} />
+  // A new key gives us a fresh Flashcard each time
+  return <Flashcard key={turn} card={card} onNext={() => setTurn(turn + 1)} />
 }
