@@ -117,8 +117,6 @@ export default function Flashcard({ card, onNext }) {
             arrows={arrows}
             onMove={handleMove}
           />
-          {/* A new key restarts the flash on every wrong move */}
-          {wrongMove && <div key={tries.length} className="wrong-flash" />}
         </div>
 
         <div className="card-info">
