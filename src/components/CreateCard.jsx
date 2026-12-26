@@ -1,0 +1,311 @@
+import { useRef, useState } from 'react'
+import { Chess } from 'chess.js'
+import Board from './Board'
+import BoardEditor from './BoardEditor'
+import MoveList from './MoveList'
+import {
+  EMPTY_FEN,
+  START_FEN,
+  editFen,
+  movesToPgn,
+  parsePosition,
+  positionError,
+  possibleCastling,
+} from '../lib/position'
+import { useWheelStep } from '../lib/useWheelStep'
+import './Flashcard.css'
+import './CreateCard.css'
+
+const PROMOTIONS = ['q', 'r', 'b', 'n']
+
+// Make a card in two stages: set up the position, then play the answer on the board
+export default function CreateCard({ onSave, onCancel }) {
+  const [recording, setRecording] = useState(false)
+  const [prompt, setPrompt] = useState('')
+
+  // The position. A PGN also has moves, and `ply` is how many of them are played.
+  const [fenDraft, setFenDraft] = useState(null) // what is being typed in the FEN box
+  const [pgnText, setPgnText] = useState('')
+  const [textError, setTextError] = useState('')
+  const [setup, setSetup] = useState({ fen: START_FEN, moves: [], ply: 0 })
+
+  // The recorded moves: answer, response, answer, ...
+  const [line, setLine] = useState([])
+  const [promotion, setPromotion] = useState(null) // a pawn move waiting for its piece
+  const [saveError, setSaveError] = useState('')
+
+  const { moves, ply } = setup
+  const history = moves.slice(0, ply)
+  const startFen = moves.length === 0 ? setup.fen : (history.at(-1)?.after ?? moves[0].before)
+  const turn = startFen.split(' ')[1]
+  const castling = startFen.split(' ')[2]
+  const possible = possibleCastling(startFen)
+  const setupError = textError || positionError(startFen)
+
+  function changeSetup(next) {
+    setSetup(next)
+    setLine([]) // the old answer doesn't fit any more
+  }
+
+  // Each box also accepts the other notation, in case it is pasted in the wrong one
+  function readText(value, name) {
+    setTextError('')
+    try {
+      const parsed = parsePosition(value)
+      changeSetup({ ...parsed, ply: parsed.moves.length })
+      return parsed
+    } catch (error) {
+      // chess.js says "Invalid move in PGN: Ke3"
+      const illegalMove = error.message.match(/^Invalid move in PGN: (.+)/)?.[1]
+      setTextError(name === 'PGN' && illegalMove ? `illegal move ${illegalMove}` : `invalid ${name}`)
+      return null
+    }
+  }
+
+  function handleFen(value) {
+    setFenDraft(value)
+    const parsed = readText(value, 'FEN')
+    if (parsed) setPgnText(parsed.moves.length > 0 ? value : '')
+  }
+
+  function handlePgn(value) {
+    setPgnText(value)
+    setFenDraft(null)
+    if (value.trim()) readText(value, 'PGN')
+    else setFen(startFen) // keep the position, without the history
+  }
+
+  // Changing the position by hand turns it into a FEN without history
+  function setFen(fen) {
+    setFenDraft(null)
+    setPgnText('')
+    setTextError('')
+    changeSetup({ fen, moves: [], ply: 0 })
+  }
+
+  function toggleCastling(right) {
+    const next = castling.includes(right) ? castling.replace(right, '') : castling + right
+    setFen(editFen(startFen, { castling: next }))
+  }
+
+  // Choose where in a PGN the card starts
+  function stepBy(delta) {
+    if (recording || moves.length === 0) return
+    setFenDraft(null)
+    setTextError('')
+    setSetup((setup) => ({
+      ...setup,
+      ply: Math.min(setup.moves.length, Math.max(0, setup.ply + delta)),
+    }))
+    setLine([])
+  }
+  const boardRef = useRef(null)
+  useWheelStep(boardRef, stepBy)
+
+  // Recording
+  const lineFen = line.at(-1)?.after ?? startFen
+  const played = [...history, ...line]
+  const latest = played.at(-1)
+
+  function record(move) {
+    setLine([...line, new Chess(lineFen).move(move)])
+    setPromotion(null)
+  }
+
+  function handleMove(from, to) {
+    const options = new Chess(lineFen)
+      .moves({ verbose: true })
+      .filter((move) => move.from === from && move.to === to)
+    if (options.length > 1) setPromotion({ from, to })
+    else record({ from, to })
+  }
+
+  function undo() {
+    if (promotion) setPromotion(null)
+    else setLine(line.slice(0, -1))
+  }
+
+  function save() {
+    const sans = line.map((move) => move.san)
+    try {
+      onSave({
+        id: `own-${Date.now()}`,
+        ...(history.length > 0 ? { pgn: movesToPgn(history) } : { fen: startFen }),
+        prompt: prompt.trim() || (turn === 'w' ? 'White to move' : 'Black to move'),
+        answer: sans.filter((_, i) => i % 2 === 0),
+        responses: sans.filter((_, i) => i % 2 === 1),
+      })
+    } catch {
+      setSaveError('Not saved')
+    }
+  }
+
+  const lineOver = recording && new Chess(lineFen).moves().length === 0
+  let status = ''
+  if (!recording) status = turn === 'w' ? 'White to move' : 'Black to move'
+  else if (promotion) status = 'Promote to'
+  else if (!lineOver) {
+    status = `${line.length % 2 === 0 ? 'Answer' : 'Response'} ${Math.floor(line.length / 2) + 1}`
+  }
+  const error = recording ? saveError : setupError
+
+  const info = (
+    <div className="card-info">
+      <div className="text-boxes">
+        <textarea
+          className="text-box prompt"
+          placeholder="Prompt"
+          aria-label="Prompt"
+          rows={2}
+          value={prompt}
+          onChange={(event) => setPrompt(event.target.value)}
+        />
+        <div className="text-box status">
+          <span role="status" className={error ? 'wrong' : ''}>
+            {error ? `✗ ${error}` : status}
+          </span>
+        </div>
+      </div>
+      {recording ? (
+        <div className="card-buttons">
+          <button onClick={() => { setRecording(false); setPromotion(null) }}>Back</button>
+          <button onClick={save} disabled={line.length === 0 || promotion !== null}>Save</button>
+        </div>
+      ) : (
+        <div className="card-buttons">
+          <button onClick={onCancel}>Cancel</button>
+          <button onClick={() => setRecording(true)} disabled={setupError !== ''}>Next</button>
+        </div>
+      )}
+    </div>
+  )
+
+  if (recording) {
+    return (
+      <div className="flashcard">
+        <div className="board-column">
+          <div ref={boardRef} className="board-frame">
+            <Board
+              fen={lineFen}
+              lastMove={latest && [latest.from, latest.to]}
+              orientation={turn === 'w' ? 'white' : 'black'}
+              interactive={promotion === null}
+              onMove={handleMove}
+            />
+          </div>
+          {info}
+        </div>
+        <div>
+          <MoveList moves={played} current={latest} tries={[]} />
+          <div className="card-tools">
+            <button onClick={undo} disabled={line.length === 0 && !promotion}>Undo</button>
+          </div>
+          {promotion && (
+            <div className="move-controls">
+              {PROMOTIONS.map((piece) => (
+                <button key={piece} onClick={() => record({ ...promotion, promotion: piece })}>
+                  {piece.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const lastMove = history.at(-1)
+  return (
+    <BoardEditor
+      fen={startFen}
+      lastMove={lastMove && [lastMove.from, lastMove.to]}
+      onChange={(placement) => setFen(editFen(startFen, { placement }))}
+    >
+      {({ board, palette, eraser }) => (
+        <div className="flashcard setup">
+          <div ref={boardRef} className="board-frame">{board}</div>
+          <div className="position-text">
+            <label htmlFor="fen">FEN</label>
+            <input
+              id="fen"
+              className="text-box"
+              spellCheck={false}
+              autoComplete="off"
+              value={fenDraft ?? startFen}
+              onChange={(event) => handleFen(event.target.value)}
+              onFocus={(event) => event.target.select()} // ready to paste over
+              onBlur={() => !textError && setFenDraft(null)}
+            />
+            <label htmlFor="pgn">PGN</label>
+            <textarea
+              id="pgn"
+              className="text-box"
+              rows={3}
+              spellCheck={false}
+              value={pgnText}
+              onChange={(event) => handlePgn(event.target.value)}
+            />
+          </div>
+          <div className="setup-panel">
+            {moves.length > 0 && (
+              <div className="setup-row">
+                <button
+                  onClick={() => stepBy(-1)}
+                  disabled={ply === 0}
+                  title="Back one move"
+                  aria-label="Back one move"
+                >
+                  ‹
+                </button>
+                <span>{ply} / {moves.length}</span>
+                <button
+                  onClick={() => stepBy(1)}
+                  disabled={ply === moves.length}
+                  title="Forward one move"
+                  aria-label="Forward one move"
+                >
+                  ›
+                </button>
+              </div>
+            )}
+            {palette}
+            <div className="setup-row">
+              <button onClick={() => setFen(START_FEN)}>Start</button>
+              <button onClick={() => setFen(EMPTY_FEN)}>Empty</button>
+              {eraser}
+            </div>
+            <div className="setup-row">
+              <span>Turn</span>
+              {['w', 'b'].map((color) => (
+                <button
+                  key={color}
+                  aria-pressed={turn === color}
+                  onClick={() => turn !== color && setFen(editFen(startFen, { turn: color }))}
+                >
+                  {color === 'w' ? 'White' : 'Black'}
+                </button>
+              ))}
+            </div>
+            {[['White', 'K', 'Q'], ['Black', 'k', 'q']].map(([name, ...rights]) => (
+              <div className="setup-row" key={name}>
+                <span>{name}</span>
+                {rights.map((right, i) => (
+                  <button
+                    key={right}
+                    aria-label={`${name} can castle ${i === 0 ? 'short' : 'long'}`}
+                    aria-pressed={castling.includes(right)}
+                    disabled={!possible.includes(right)}
+                    onClick={() => toggleCastling(right)}
+                  >
+                    {i === 0 ? 'O-O' : 'O-O-O'}
+                  </button>
+                ))}
+              </div>
+            ))}
+            {info}
+          </div>
+        </div>
+      )}
+    </BoardEditor>
+  )
+}

@@ -79,6 +79,12 @@ cg-board square.wrong-move {
   gap: 4px;
   margin-top: 8px;
 }
+.card-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 8px;
+}
 /* Every button on the card shares one look */
 .flashcard button {
   height: 34px;
@@ -93,6 +99,10 @@ cg-board square.wrong-move {
   cursor: pointer;
 }
 .flashcard button:hover:not(:disabled) {
+  background: #cfe3f6;
+}
+.flashcard button[aria-pressed='true'] {
+  border-color: #7fb0de;
   background: #cfe3f6;
 }
 .flashcard button:disabled {

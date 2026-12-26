@@ -3,10 +3,10 @@ import { Chess } from 'chess.js'
 import Board from './Board'
 import MoveList from './MoveList'
 import { loadCard } from '../lib/card'
+import { useWheelStep } from '../lib/useWheelStep'
 import './Flashcard.css'
 
 const REPLY_DELAY = 600 // ms before the opponent's response is played
-const WHEEL_STEP = 50 // px of scrolling per move, less than one notch of a mouse wheel
 
 // Move the viewed position by `delta` moves. null means the latest position.
 function shiftView(viewed, delta, moveCount) {
@@ -14,7 +14,8 @@ function shiftView(viewed, delta, moveCount) {
   return next >= moveCount ? null : next // also null when there are no moves yet
 }
 
-export default function Flashcard({ card, onNext }) {
+// `onDelete` is only there for the user's own cards
+export default function Flashcard({ card, onNext, onNew, onDelete }) {
   const [played, setPlayed] = useState(0) // how many moves of the line are on the board
   const [wrongMove, setWrongMove] = useState(null) // the last rejected move
   const [revealed, setRevealed] = useState(false)
@@ -46,32 +47,11 @@ export default function Flashcard({ card, onNext }) {
     return () => clearTimeout(timer)
   }, [replying, played])
 
-  // Scroll over the board to step through the moves: up is forward, down is back.
-  // React's onWheel can't stop the page from scrolling, so add the listener here.
+  // Scroll over the board to step through the moves: up is forward, down is back
   const moveCount = moves.length
-  useEffect(() => {
-    const frame = frameRef.current
-    let scrolled = 0 // trackpads send many small scrolls, so add them up
-
-    function handleWheel(event) {
-      if (event.ctrlKey) return // zooming the page
-      event.preventDefault()
-      if (event.buttons) return // dragging a piece
-
-      // Some browsers measure in lines instead of pixels
-      const pixels = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY
-      if (pixels * scrolled < 0) scrolled = 0 // changed direction
-      scrolled += pixels
-      if (Math.abs(scrolled) < WHEEL_STEP) return
-
-      const delta = scrolled < 0 ? 1 : -1
-      scrolled = 0
-      setViewed((viewed) => shiftView(viewed, delta, moveCount))
-    }
-
-    frame.addEventListener('wheel', handleWheel, { passive: false })
-    return () => frame.removeEventListener('wheel', handleWheel)
-  }, [moveCount])
+  useWheelStep(frameRef, (delta) =>
+    setViewed((viewed) => shiftView(viewed, delta, moveCount)),
+  )
 
   function handleMove(from, to) {
     if (!expected || !live) return
@@ -186,6 +166,10 @@ export default function Flashcard({ card, onNext }) {
           >
             »
           </button>
+        </div>
+        <div className="card-tools">
+          <button onClick={onNew}>New</button>
+          {onDelete && <button onClick={onDelete}>Delete</button>}
         </div>
       </div>
     </div>
