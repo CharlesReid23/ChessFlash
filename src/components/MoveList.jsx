@@ -31,8 +31,9 @@ function fitRows(rows, capacity, currentRow) {
   ]
 }
 
-// `current` is the move shown on the board (undefined at the start position)
-export default function MoveList({ moves, current, tries }) {
+// `current` is the move shown on the board (undefined at the start position).
+// `numbered` is whether to show the move numbers.
+export default function MoveList({ moves, current, tries, numbered }) {
   const rowsRef = useRef(null)
   const [capacity, setCapacity] = useState(12)
 
@@ -70,11 +71,11 @@ export default function MoveList({ moves, current, tries }) {
         {fitRows(rows, capacity, currentRow).map((row) =>
           row.gap ? (
             <div className="move-gap" key={`gap-${row.gap[0]}`}>
-              ⋯ {row.gap[0] === row.gap[1] ? row.gap[0] : row.gap.join('–')} ⋯
+              {numbered ? `⋯ ${[...new Set(row.gap)].join('–')} ⋯` : '⋯'}
             </div>
           ) : (
-            <div className="move-row" key={row.number}>
-              <span className="move-number">{row.number}</span>
+            <div className={numbered ? 'move-row numbered' : 'move-row'} key={row.number}>
+              {numbered && <span className="move-number">{row.number}</span>}
               {cell(row.w, row)}
               {cell(row.b, row)}
             </div>

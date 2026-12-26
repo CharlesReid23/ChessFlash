@@ -30,5 +30,8 @@ export function loadCard(card) {
     if (response) line.push(game.move(response))
   })
 
-  return { startFen, orientation, history, line }
+  // The move number in a FEN is often made up, so don't show it
+  const numbered = Boolean(card.pgn) || !card.fen
+
+  return { startFen, orientation, history, line, numbered }
 }

@@ -16,14 +16,30 @@ cg-board square.wrong-move {
 }
 
 .flashcard {
-  --board-size: min(90vw, 480px); /* shared by the board and the move list */
+  /* As big as the window allows, like on Lichess. The height leaves space for the boxes
+     below the board, and the width for the 240px column beside it. */
+  --board-space: max(320px, min(100vw - 288px, 100vh - 148px));
+  --board-size: var(--board-space); /* shared by the board and the move list */
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-start;
   gap: 16px;
 }
+@media (max-width: 767px) {
+  /* the column goes below the board, so the board can use the full width */
+  .flashcard {
+    --board-space: max(280px, min(100vw - 16px, 100vh - 148px));
+  }
+}
+@supports (width: round(down, 1px, 1px)) {
+  /* Chessground needs a multiple of 8 pixels, otherwise it leaves a gap at the edge */
+  .flashcard {
+    --board-size: round(down, var(--board-space), 8px);
+  }
+}
 .board-column {
+  container-type: inline-size;
   width: var(--board-size);
 }
 /* Text boxes on the left, buttons on the right, level with the move list buttons */
@@ -67,8 +83,8 @@ cg-board square.wrong-move {
   width: 114px;
   padding: 0;
 }
-@media (max-width: 533px) {
-  /* the board is narrower than 480px here, so stack them */
+@container (max-width: 479px) {
+  /* not enough space next to each other under a small board */
   .card-info {
     grid-template-columns: 1fr;
   }

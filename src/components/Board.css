@@ -1,5 +1,5 @@
 .board {
-  width: var(--board-size, min(90vw, 480px));
+  width: var(--board-size);
   aspect-ratio: 1;
 }
 /* Lichess's default brown board: a 2x2 tile repeated across the 8x8 squares */

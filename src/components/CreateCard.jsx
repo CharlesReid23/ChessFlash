@@ -196,7 +196,7 @@ export default function CreateCard({ onSave, onCancel }) {
           {info}
         </div>
         <div>
-          <MoveList moves={played} current={latest} tries={[]} />
+          <MoveList moves={played} current={latest} tries={[]} numbered={history.length > 0} />
           <div className="card-tools">
             <button onClick={undo} disabled={line.length === 0 && !promotion}>Undo</button>
           </div>

@@ -23,7 +23,7 @@ export default function Flashcard({ card, onNext, onNew, onDelete }) {
   const frameRef = useRef(null) // the element around the board
   const [viewed, setViewed] = useState(null) // moves shown after stepping back, null = all
 
-  const { startFen, orientation, history, line } = loadCard(card)
+  const { startFen, orientation, history, line, numbered } = loadCard(card)
 
   // Every move so far. The rest of the line stays hidden from the user.
   const moves = [...history, ...line.slice(0, played)]
@@ -139,7 +139,7 @@ export default function Flashcard({ card, onNext, onNew, onDelete }) {
       </div>
 
       <div>
-        <MoveList moves={moves} current={current} tries={tries} />
+        <MoveList moves={moves} current={current} tries={tries} numbered={numbered} />
         <div className="move-controls">
           <button onClick={restart} title="Reset card" aria-label="Reset card">↺</button>
           <button
