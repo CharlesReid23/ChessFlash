@@ -31,7 +31,8 @@ export default function Board({
 
   // 1. Create the board once, and clean it up when removed
   useEffect(() => {
-    groundRef.current = Chessground(elementRef.current)
+    // Without animation at first, so the pieces don't fly in from the starting position
+    groundRef.current = Chessground(elementRef.current, { animation: { enabled: false } })
     return () => groundRef.current.destroy()
   }, [])
 
@@ -62,6 +63,7 @@ export default function Board({
       },
       drawable: { autoShapes: arrows },
     })
+    groundRef.current.set({ animation: { enabled: true } })
   }, [fen, orientation, lastMove, wrongMove, onMove, interactive, arrows])
 
   return <div ref={elementRef} className="board" />

@@ -6,7 +6,7 @@ import { loadCard } from '../lib/card'
 import { useWheelStep } from '../lib/useWheelStep'
 import './Flashcard.css'
 
-const REPLY_DELAY = 600 // ms before the opponent's response is played
+const REPLY_DELAY = 600 // ms before the opponent's move is played
 
 // Move the viewed position by `delta` moves. null means the latest position.
 function shiftView(viewed, delta, moveCount) {
@@ -23,23 +23,34 @@ export default function Flashcard({ card, onNext, onNew, onDelete }) {
   const frameRef = useRef(null) // the element around the board
   const [viewed, setViewed] = useState(null) // moves shown after stepping back, null = all
 
-  const { startFen, orientation, history, line, numbered } = loadCard(card)
+  const { startFen, orientation, history, line, numbered, introFen, lastMove } = loadCard(card)
+
+  // The card opens one move early, and then the opponent's last move is played
+  const [introDone, setIntroDone] = useState(false)
+  const inIntro = introFen !== null && !introDone
 
   // Every move so far. The rest of the line stays hidden from the user.
-  const moves = [...history, ...line.slice(0, played)]
+  const moves = inIntro ? history.slice(0, -1) : [...history, ...line.slice(0, played)]
   const latest = moves[moves.length - 1]
 
   // The position on the board, which may be an earlier one
   const live = viewed === null
   const position = live ? moves.length : viewed
   const current = moves[position - 1]
-  const fen = current?.after ?? moves[0]?.before ?? startFen
+  const fen = live && inIntro ? introFen : (current?.after ?? moves[0]?.before ?? startFen)
+  const shownMove = current ? [current.from, current.to] : inIntro ? null : lastMove
 
   // Even positions in the line are the user's moves, odd ones are responses
   const finished = played === line.length
   const replying = !finished && played % 2 === 1
-  const expected = !finished && !replying ? line[played] : null
+  const expected = !finished && !replying && !inIntro ? line[played] : null
   const step = Math.floor(played / 2) + 1
+
+  useEffect(() => {
+    if (!inIntro) return
+    const timer = setTimeout(() => setIntroDone(true), REPLY_DELAY)
+    return () => clearTimeout(timer)
+  }, [inIntro])
 
   useEffect(() => {
     if (!replying) return
@@ -75,6 +86,7 @@ export default function Flashcard({ card, onNext, onNew, onDelete }) {
     setRevealed(false)
     setTries([])
     setViewed(null)
+    setIntroDone(false)
   }
 
   function stepBy(delta) {
@@ -110,7 +122,7 @@ export default function Flashcard({ card, onNext, onNew, onDelete }) {
         <div ref={frameRef} className={live && wrongMove ? 'board-frame wrong' : 'board-frame'}>
           <Board
             fen={fen}
-            lastMove={current && [current.from, current.to]}
+            lastMove={shownMove}
             wrongMove={live ? wrongMove : null}
             orientation={orientation}
             interactive={live && expected !== null}

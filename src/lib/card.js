@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js'
+import { undoLastMove } from './position'
 
 // Set up the starting position of a card, which comes from one of:
 //   pgn: the position after its last move, with the earlier moves as history.
@@ -22,6 +23,15 @@ export function loadCard(card) {
   const orientation = game.turn() === 'w' ? 'white' : 'black'
   const history = game.history({ verbose: true }) // empty for FEN cards
 
+  // The position before the last move, so that move can be played when the card opens.
+  // Null if the last move is not known.
+  let introFen = history.at(-1)?.before ?? null
+  let lastMove = null // only for FEN cards, since the others have it in their history
+  if (!card.pgn && card.fen) {
+    introFen = undoLastMove(startFen, card.lastMove)
+    if (introFen) lastMove = card.lastMove
+  }
+
   // Combine answers and responses into one line: answer, response, answer, ...
   const line = []
   card.answer.forEach((san, i) => {
@@ -33,5 +43,5 @@ export function loadCard(card) {
   // The move number in a FEN is often made up, so don't show it
   const numbered = Boolean(card.pgn) || !card.fen
 
-  return { startFen, orientation, history, line, numbered }
+  return { startFen, orientation, history, line, numbered, introFen, lastMove }
 }

@@ -1,5 +1,5 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js'
-import { read } from '@lichess-org/chessground/fen'
+import { read, write } from '@lichess-org/chessground/fen'
 
 export const START_FEN = DEFAULT_POSITION
 export const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1'
@@ -78,6 +78,44 @@ export function editFen(fen, changes) {
     .filter((right) => next.castling.includes(right))
     .join('')
   return `${next.placement} ${next.turn} ${rights || '-'} - 0 1`
+}
+
+// The FEN from before `lastMove` (such as ["f8", "c5"]) led to this position, or null
+// if that move isn't possible. A captured piece is left out, because it is not known.
+export function undoLastMove(fen, lastMove) {
+  if (!Array.isArray(lastMove) || lastMove.length !== 2) return null
+  const [from, to] = lastMove
+  const pieces = read(fen)
+  const piece = pieces.get(to)
+  if (!piece || pieces.has(from)) return null
+
+  const [after, turn] = fen.split(' ')
+  pieces.delete(to)
+  pieces.set(from, piece)
+
+  // Castling moves the rook too
+  const castled = piece.role === 'king' && { e1g1: 'h1f1', e1c1: 'a1d1', e8g8: 'h8f8', e8c8: 'a8d8' }[from + to]
+  if (castled) {
+    const rook = pieces.get(castled.slice(2))
+    pieces.delete(castled.slice(2))
+    if (rook) pieces.set(castled.slice(0, 2), rook)
+  }
+
+  const toFen = (pieces) => {
+    const placement = write(pieces)
+    return `${placement} ${turn === 'w' ? 'b' : 'w'} ${possibleCastling(placement) || '-'} - 0 1`
+  }
+
+  // Play the move again to check it. A pawn capture is only legal with a piece to take.
+  const taken = { role: 'knight', color: piece.color === 'white' ? 'black' : 'white' }
+  const isLegal = [pieces, new Map(pieces).set(to, taken)].some((before) => {
+    try {
+      return new Chess(toFen(before)).move({ from, to }).after.split(' ')[0] === after
+    } catch {
+      return false
+    }
+  })
+  return isLegal ? toFen(pieces) : null
 }
 
 // Write moves (from chess.js) as a PGN

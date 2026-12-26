@@ -65,6 +65,7 @@ The built-in cards are in [`src/data/sample-deck.json`](src/data/sample-deck.jso
 | `id` | A unique name for the card |
 | `pgn` | Moves leading to the position. The card starts after the last one, and the earlier moves appear in the move list. |
 | `fen` | The position, for cards without a game history. The move list has no move numbers. Ignored if there is a `pgn`. |
+| `lastMove` | For `fen` cards: the squares of the move that led to the position, such as `["f8", "c5"]`. It is played when the card opens, like the last move of a `pgn`. Can be left out. |
 | `prompt` | The text shown with the card |
 | `answer` | The moves the user has to find, in order, in standard notation (SAN) |
 | `responses` | The opponent's replies. The first is played after the first answer, and so on. Can be left out. |
