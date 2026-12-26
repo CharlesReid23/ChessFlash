@@ -19,6 +19,7 @@ cg-board square.wrong-move {
   --board-size: min(90vw, 480px); /* shared by the board and the move list */
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: flex-start;
   gap: 16px;
 }
