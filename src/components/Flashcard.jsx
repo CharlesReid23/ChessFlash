@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import Board from './Board'
 import MoveList from './MoveList'
 import './Flashcard.css'
 
 const REPLY_DELAY = 600 // ms before the opponent's response is played
+const WHEEL_STEP = 50 // px of scrolling per move, less than one notch of a mouse wheel
 
 // Combine answers and responses into one line: answer, response, answer, ...
 function buildLine(game, card) {
@@ -17,11 +18,18 @@ function buildLine(game, card) {
   return line
 }
 
+// Move the viewed position by `delta` moves. null means the latest position.
+function shiftView(viewed, delta, moveCount) {
+  const next = (viewed ?? moveCount) + delta
+  return next >= moveCount ? null : Math.max(0, next)
+}
+
 export default function Flashcard({ card, onNext }) {
   const [played, setPlayed] = useState(0) // how many moves of the line are on the board
   const [wrongMove, setWrongMove] = useState(null) // the last rejected move
   const [revealed, setRevealed] = useState(false)
   const [tries, setTries] = useState([])
+  const frameRef = useRef(null) // the element around the board
   const [viewed, setViewed] = useState(null) // moves shown after stepping back, null = all
 
   const game = new Chess()
@@ -53,6 +61,33 @@ export default function Flashcard({ card, onNext }) {
     return () => clearTimeout(timer)
   }, [replying, played])
 
+  // Scroll over the board to step through the moves: up is forward, down is back.
+  // React's onWheel can't stop the page from scrolling, so add the listener here.
+  const moveCount = moves.length
+  useEffect(() => {
+    const frame = frameRef.current
+    let scrolled = 0 // trackpads send many small scrolls, so add them up
+
+    function handleWheel(event) {
+      if (event.ctrlKey) return // zooming the page
+      event.preventDefault()
+      if (event.buttons) return // dragging a piece
+
+      // Some browsers measure in lines instead of pixels
+      const pixels = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY
+      if (pixels * scrolled < 0) scrolled = 0 // changed direction
+      scrolled += pixels
+      if (Math.abs(scrolled) < WHEEL_STEP) return
+
+      const delta = scrolled < 0 ? 1 : -1
+      scrolled = 0
+      setViewed((viewed) => shiftView(viewed, delta, moveCount))
+    }
+
+    frame.addEventListener('wheel', handleWheel, { passive: false })
+    return () => frame.removeEventListener('wheel', handleWheel)
+  }, [moveCount])
+
   function handleMove(from, to) {
     if (!expected || !live) return
 
@@ -77,8 +112,8 @@ export default function Flashcard({ card, onNext }) {
     setViewed(null)
   }
 
-  function goTo(index) {
-    setViewed(index >= moves.length ? null : Math.max(0, index))
+  function stepBy(delta) {
+    setViewed(shiftView(viewed, delta, moveCount))
   }
 
   const arrows =
@@ -107,7 +142,7 @@ export default function Flashcard({ card, onNext }) {
   return (
     <div className="flashcard">
       <div className="board-column">
-        <div className={live && wrongMove ? 'board-frame wrong' : 'board-frame'}>
+        <div ref={frameRef} className={live && wrongMove ? 'board-frame wrong' : 'board-frame'}>
           <Board
             fen={fen}
             lastMove={current && [current.from, current.to]}
@@ -143,7 +178,7 @@ export default function Flashcard({ card, onNext }) {
         <div className="move-controls">
           <button onClick={restart} title="Reset card" aria-label="Reset card">↺</button>
           <button
-            onClick={() => goTo(position - 1)}
+            onClick={() => stepBy(-1)}
             disabled={position === 0}
             title="Back one move"
             aria-label="Back one move"
@@ -151,7 +186,7 @@ export default function Flashcard({ card, onNext }) {
             ‹
           </button>
           <button
-            onClick={() => goTo(position + 1)}
+            onClick={() => stepBy(1)}
             disabled={live}
             title="Forward one move"
             aria-label="Forward one move"
@@ -159,7 +194,7 @@ export default function Flashcard({ card, onNext }) {
             ›
           </button>
           <button
-            onClick={() => goTo(moves.length)}
+            onClick={() => setViewed(null)}
             disabled={live}
             title="Go to the last move"
             aria-label="Go to the last move"
