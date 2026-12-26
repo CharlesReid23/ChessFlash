@@ -1,9 +1,12 @@
 .move-list {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: 240px;
-  max-height: 480px;
-  overflow-y: auto;
+  height: var(--board-size, 480px); /* always as tall as the board */
   border: 1px solid #ddd;
   border-radius: 4px;
+  overflow: hidden;
   font-family: sans-serif;
   background: #fff;
   color: #333;
@@ -13,6 +16,19 @@
   font-weight: bold;
   border-bottom: 1px solid #ddd;
 }
+/* Takes the space left over by the header and the missed moves */
+.move-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+/* Keep these heights in sync with ROW_HEIGHT in MoveList.jsx */
+.move-row,
+.move-gap {
+  box-sizing: border-box;
+  height: 30px;
+  line-height: 30px;
+}
 .move-row {
   display: grid;
   grid-template-columns: 48px 1fr 1fr;
@@ -21,16 +37,26 @@
   background: #f4f4f4;
   color: #999;
   text-align: center;
-  padding: 6px 0;
 }
 .move {
-  padding: 6px 10px;
+  padding: 0 10px;
 }
-.move.latest {
+.move.current {
   background: #cfe3f6;
   font-weight: bold;
 }
+.move-gap {
+  background: #fafafa;
+  border-block: 1px dashed #ccc;
+  color: #777;
+  font-size: 12px;
+  line-height: 28px;
+  text-align: center;
+}
 .tries {
+  flex: none;
+  max-height: 60px;
+  overflow-y: auto;
   padding: 8px 12px;
   color: #b33;
   border-top: 1px solid #ddd;

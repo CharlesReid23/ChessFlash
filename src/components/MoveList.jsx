@@ -1,6 +1,50 @@
+import { useEffect, useRef, useState } from 'react'
 import './MoveList.css'
 
-export default function MoveList({ moves, tries }) {
+const ROW_HEIGHT = 30 // px, matches MoveList.css
+const FIRST_ROWS = 3 // full moves always shown at the top
+
+// Pick the rows to show when there is only space for `capacity` of them.
+// Skipped rows are replaced by a single { gap: [first, last] } entry.
+function fitRows(rows, capacity, currentRow) {
+  if (rows.length <= capacity) return rows
+
+  const gap = (from, to) =>
+    from < to ? [{ gap: [rows[from].number, rows[to - 1].number] }] : []
+
+  // Normally: first rows, a gap, then the last rows
+  let size = Math.max(1, capacity - FIRST_ROWS - 1)
+  let start = rows.length - size
+
+  // Stepped back into the skipped part: show the rows around that move instead
+  if (currentRow >= FIRST_ROWS && currentRow < start) {
+    size = Math.max(1, size - 1) // leave space for a second gap
+    start = Math.max(FIRST_ROWS, currentRow - Math.floor(size / 2))
+  }
+
+  const end = start + size
+  return [
+    ...rows.slice(0, FIRST_ROWS),
+    ...gap(FIRST_ROWS, start),
+    ...rows.slice(start, end),
+    ...gap(end, rows.length),
+  ]
+}
+
+// `current` is the move shown on the board (undefined at the start position)
+export default function MoveList({ moves, current, tries }) {
+  const rowsRef = useRef(null)
+  const [capacity, setCapacity] = useState(12)
+
+  // Work out how many rows fit, and again whenever the space changes
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      setCapacity(Math.floor(entry.contentRect.height / ROW_HEIGHT))
+    })
+    observer.observe(rowsRef.current)
+    return () => observer.disconnect()
+  }, [])
+
   // Group the moves into rows: number, White's move, Black's move
   const rows = []
   for (const move of moves) {
@@ -10,24 +54,34 @@ export default function MoveList({ moves, tries }) {
     }
     rows[rows.length - 1][move.color] = move
   }
-  const latest = moves[moves.length - 1]
+  const currentRow = rows.findIndex(
+    (row) => current && (row.w === current || row.b === current),
+  )
 
   function cell(move, row) {
     // "..." marks a missing White move when a game starts with Black
     const text = move ? move.san : row.w ? '' : '...'
-    return <span className={move && move === latest ? 'move latest' : 'move'}>{text}</span>
+    return <span className={move && move === current ? 'move current' : 'move'}>{text}</span>
   }
 
   return (
     <div className="move-list">
       <div className="move-header">Moves</div>
-      {rows.map((row) => (
-        <div className="move-row" key={row.number}>
-          <span className="move-number">{row.number}</span>
-          {cell(row.w, row)}
-          {cell(row.b, row)}
-        </div>
-      ))}
+      <div className="move-rows" ref={rowsRef}>
+        {fitRows(rows, capacity, currentRow).map((row) =>
+          row.gap ? (
+            <div className="move-gap" key={`gap-${row.gap[0]}`}>
+              ⋯ {row.gap[0] === row.gap[1] ? `move ${row.gap[0]}` : `moves ${row.gap.join('–')}`} ⋯
+            </div>
+          ) : (
+            <div className="move-row" key={row.number}>
+              <span className="move-number">{row.number}</span>
+              {cell(row.w, row)}
+              {cell(row.b, row)}
+            </div>
+          ),
+        )}
+      </div>
       {tries.length > 0 && <div className="tries">Missed: {tries.join(', ')}</div>}
     </div>
   )

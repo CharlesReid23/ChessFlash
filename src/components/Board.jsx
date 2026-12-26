@@ -5,6 +5,7 @@ import { Chess } from 'chess.js'
 import '@lichess-org/chessground/assets/chessground.base.css'
 import '@lichess-org/chessground/assets/chessground.brown.css'
 import '@lichess-org/chessground/assets/chessground.cburnett.css'
+import './Board.css'
 
 // Build a map of "from square" -> [legal "to" squares]
 function getLegalMoves(chess) {
@@ -63,5 +64,5 @@ export default function Board({
     })
   }, [fen, orientation, lastMove, wrongMove, onMove, interactive, arrows])
 
-  return <div ref={elementRef} style={{ width: 'min(90vw, 480px)', aspectRatio: '1' }} />
+  return <div ref={elementRef} className="board" />
 }

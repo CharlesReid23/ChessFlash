@@ -31,3 +31,29 @@ cg-board square.wrong-move {
   color: #2a7d2a;
   font-weight: bold;
 }
+
+.flashcard {
+  --board-size: min(90vw, 480px); /* shared by the board and the move list */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.card-info {
+  width: 220px; /* fixed, so messages don't push the move list around */
+}
+.move-controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.move-controls button {
+  padding: 6px 0;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.move-controls button:disabled {
+  cursor: default;
+}
