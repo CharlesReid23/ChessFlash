@@ -1,0 +1,37 @@
+.move-list {
+  width: 240px;
+  max-height: 480px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: sans-serif;
+  background: #fff;
+  color: #333;
+}
+.move-header {
+  padding: 8px 12px;
+  font-weight: bold;
+  border-bottom: 1px solid #ddd;
+}
+.move-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 1fr;
+}
+.move-number {
+  background: #f4f4f4;
+  color: #999;
+  text-align: center;
+  padding: 6px 0;
+}
+.move {
+  padding: 6px 10px;
+}
+.move.latest {
+  background: #cfe3f6;
+  font-weight: bold;
+}
+.tries {
+  padding: 8px 12px;
+  color: #b33;
+  border-top: 1px solid #ddd;
+}

@@ -20,6 +20,7 @@ export default function Board({
   fen,
   orientation = 'white',
   lastMove,
+  wrongMove, // a rejected move, whose squares are marked red
   onMove,
   interactive = true,
   arrows = [],
@@ -33,7 +34,8 @@ export default function Board({
     return () => groundRef.current.destroy()
   }, [])
 
-  // 2. Update the board whenever the props change
+  // 2. Update the board whenever the props change. Chessground has already moved
+  // the piece by the time onMove runs, so setting the fen also undoes wrong moves.
   useEffect(() => {
     const chess = new Chess(fen)
     const turn = chess.turn() === 'w' ? 'white' : 'black'
@@ -44,6 +46,11 @@ export default function Board({
       lastMove,
       turnColor: turn,
       check: chess.inCheck(),
+      highlight: {
+        custom: new Map(
+          wrongMove ? [[wrongMove.from, 'wrong-move'], [wrongMove.to, 'wrong-move']] : [],
+        ),
+      },
       movable: {
         free: false, // only allow the moves listed in dests
         color: interactive ? turn : undefined, // undefined locks the board
@@ -54,7 +61,7 @@ export default function Board({
       },
       drawable: { autoShapes: arrows },
     })
-  }, [fen, orientation, lastMove, onMove, interactive, arrows])
+  }, [fen, orientation, lastMove, wrongMove, onMove, interactive, arrows])
 
   return <div ref={elementRef} style={{ width: 'min(90vw, 480px)', aspectRatio: '1' }} />
 }
