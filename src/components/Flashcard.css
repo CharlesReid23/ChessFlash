@@ -39,8 +39,15 @@ cg-board square.wrong-move {
   align-items: flex-start;
   gap: 16px;
 }
-.card-info {
-  width: 220px; /* fixed, so messages don't push the move list around */
+.board-column {
+  width: var(--board-size);
+}
+.card-info p {
+  margin: 12px 0;
+}
+.card-buttons {
+  display: flex;
+  gap: 4px;
 }
 .move-controls {
   display: grid;
@@ -48,12 +55,28 @@ cg-board square.wrong-move {
   gap: 4px;
   margin-top: 8px;
 }
-.move-controls button {
-  padding: 6px 0;
-  font-size: 18px;
+/* Every button on the card shares one look */
+.flashcard button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  font-family: sans-serif;
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
 }
-.move-controls button:disabled {
+.flashcard button:hover:not(:disabled) {
+  background: #cfe3f6;
+}
+.flashcard button:disabled {
+  background: #f4f4f4;
+  color: #bbb;
   cursor: default;
+}
+.flashcard .move-controls button {
+  padding: 0;
+  font-size: 18px; /* the symbols are small */
 }

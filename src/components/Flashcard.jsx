@@ -103,34 +103,38 @@ export default function Flashcard({ card, onNext }) {
 
   return (
     <div className="flashcard">
-      <div className={live && wrongMove ? 'board-frame wrong' : 'board-frame'}>
-        <Board
-          fen={fen}
-          lastMove={current && [current.from, current.to]}
-          wrongMove={live ? wrongMove : null}
-          orientation={orientation}
-          interactive={live && expected !== null}
-          arrows={arrows}
-          onMove={handleMove}
-        />
-        {/* A new key restarts the flash on every wrong move */}
-        {wrongMove && <div key={tries.length} className="wrong-flash" />}
-      </div>
+      <div className="board-column">
+        <div className={live && wrongMove ? 'board-frame wrong' : 'board-frame'}>
+          <Board
+            fen={fen}
+            lastMove={current && [current.from, current.to]}
+            wrongMove={live ? wrongMove : null}
+            orientation={orientation}
+            interactive={live && expected !== null}
+            arrows={arrows}
+            onMove={handleMove}
+          />
+          {/* A new key restarts the flash on every wrong move */}
+          {wrongMove && <div key={tries.length} className="wrong-flash" />}
+        </div>
 
-      <div className="card-info">
-        <p role="status" className={messageClass}>{message}</p>
-        {wrongMove && !revealed && <p>{card.prompt}</p>}
-        {card.answer.length > 1 && !finished && (
-          <p>Move {step} of {card.answer.length}</p>
-        )}
+        <div className="card-info">
+          <p role="status" className={messageClass}>{message}</p>
+          {wrongMove && !revealed && <p>{card.prompt}</p>}
+          {card.answer.length > 1 && !finished && (
+            <p>Move {step} of {card.answer.length}</p>
+          )}
 
-        {!live && <p>Viewing an earlier position. Go to the last move to continue.</p>}
+          {!live && <p>Viewing an earlier position. Go to the last move to continue.</p>}
 
-        {wrongMove && !revealed && (
-          <button onClick={() => setRevealed(true)}>Show answer</button>
-        )}
-        {finished && <button onClick={restart}>Try again</button>}
-        {(wrongMove || finished) && <button onClick={onNext}>Next card</button>}
+          <div className="card-buttons">
+            {wrongMove && !revealed && (
+              <button onClick={() => setRevealed(true)}>Show answer</button>
+            )}
+            {finished && <button onClick={restart}>Try again</button>}
+            {(wrongMove || finished) && <button onClick={onNext}>Next card</button>}
+          </div>
+        </div>
       </div>
 
       <div>
