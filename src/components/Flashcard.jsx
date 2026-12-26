@@ -90,17 +90,17 @@ export default function Flashcard({ card, onNext }) {
   let message = ''
   let messageClass = 'status'
   if (!live) {
-    message = 'Earlier position. Press » to continue.'
+    message = '» to continue'
   } else if (finished) {
-    message = `Correct: ${card.answer.join(', ')}`
+    message = `✓ ${card.answer.join(', ')}`
     messageClass = 'status correct'
   } else if (replying) {
-    message = `Correct: ${latest.san}`
+    message = `✓ ${latest.san}`
     messageClass = 'status correct'
   } else if (revealed) {
-    message = `The answer is ${expected.san}`
+    message = `Answer: ${expected.san}`
   } else if (wrongMove) {
-    message = `✗ ${wrongMove.san} is not quite right. Try again!`
+    message = `✗ ${wrongMove.san}`
     messageClass = 'status wrong'
   }
 
@@ -125,17 +125,17 @@ export default function Flashcard({ card, onNext }) {
           <div className="text-box">
             <p>{card.prompt}</p>
             {card.answer.length > 1 && (
-              <p>Move {Math.min(step, card.answer.length)} of {card.answer.length}</p>
+              <p>{Math.min(step, card.answer.length)} / {card.answer.length}</p>
             )}
             <p role="status" className={messageClass}>{message}</p>
           </div>
 
           <div className="card-buttons">
             {wrongMove && !revealed && (
-              <button onClick={() => setRevealed(true)}>Show answer</button>
+              <button onClick={() => setRevealed(true)}>Answer</button>
             )}
-            {finished && <button onClick={restart}>Try again</button>}
-            {(wrongMove || finished) && <button onClick={onNext}>Next card</button>}
+            {finished && <button onClick={restart}>Again</button>}
+            {(wrongMove || finished) && <button onClick={onNext}>Next</button>}
           </div>
         </div>
       </div>

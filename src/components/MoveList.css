@@ -11,12 +11,7 @@
   background: #fff;
   color: #333;
 }
-.move-header {
-  padding: 8px 12px;
-  font-weight: bold;
-  border-bottom: 1px solid #ddd;
-}
-/* Takes the space left over by the header and the missed moves */
+/* Takes the space left over by the missed moves */
 .move-rows {
   flex: 1;
   min-height: 0;

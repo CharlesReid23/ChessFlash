@@ -65,13 +65,12 @@ export default function MoveList({ moves, current, tries }) {
   }
 
   return (
-    <div className="move-list">
-      <div className="move-header">Moves</div>
+    <div className="move-list" role="region" aria-label="Moves">
       <div className="move-rows" ref={rowsRef}>
         {fitRows(rows, capacity, currentRow).map((row) =>
           row.gap ? (
             <div className="move-gap" key={`gap-${row.gap[0]}`}>
-              ⋯ {row.gap[0] === row.gap[1] ? `move ${row.gap[0]}` : `moves ${row.gap.join('–')}`} ⋯
+              ⋯ {row.gap[0] === row.gap[1] ? row.gap[0] : row.gap.join('–')} ⋯
             </div>
           ) : (
             <div className="move-row" key={row.number}>
@@ -82,7 +81,7 @@ export default function MoveList({ moves, current, tries }) {
           ),
         )}
       </div>
-      {tries.length > 0 && <div className="tries">Missed: {tries.join(', ')}</div>}
+      {tries.length > 0 && <div className="tries">✗ {tries.join(', ')}</div>}
     </div>
   )
 }
