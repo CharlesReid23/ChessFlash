@@ -2,26 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import Board from './Board'
 import MoveList from './MoveList'
+import { loadCard } from '../lib/card'
 import './Flashcard.css'
 
 const REPLY_DELAY = 600 // ms before the opponent's response is played
 const WHEEL_STEP = 50 // px of scrolling per move, less than one notch of a mouse wheel
 
-// Combine answers and responses into one line: answer, response, answer, ...
-function buildLine(game, card) {
-  const line = []
-  card.answer.forEach((san, i) => {
-    line.push(game.move(san))
-    const response = card.responses?.[i]
-    if (response) line.push(game.move(response))
-  })
-  return line
-}
-
 // Move the viewed position by `delta` moves. null means the latest position.
 function shiftView(viewed, delta, moveCount) {
-  const next = (viewed ?? moveCount) + delta
-  return next >= moveCount ? null : Math.max(0, next)
+  const next = Math.max(0, (viewed ?? moveCount) + delta)
+  return next >= moveCount ? null : next // also null when there are no moves yet
 }
 
 export default function Flashcard({ card, onNext }) {
@@ -32,12 +22,7 @@ export default function Flashcard({ card, onNext }) {
   const frameRef = useRef(null) // the element around the board
   const [viewed, setViewed] = useState(null) // moves shown after stepping back, null = all
 
-  const game = new Chess()
-  game.loadPgn(card.pgn)
-  const history = game.history({ verbose: true })
-  const startFen = game.fen()
-  const orientation = game.turn() === 'w' ? 'white' : 'black'
-  const line = buildLine(game, card)
+  const { startFen, orientation, history, line } = loadCard(card)
 
   // Every move so far. The rest of the line stays hidden from the user.
   const moves = [...history, ...line.slice(0, played)]
@@ -121,22 +106,22 @@ export default function Flashcard({ card, onNext }) {
       ? [{ orig: expected.from, dest: expected.to, brush: 'green' }]
       : []
 
-  // Feedback shown under the prompt
+  // Feedback shown in the status box
   let message = ''
-  let messageClass = 'status'
+  let messageClass = ''
   if (!live) {
     message = '» to continue'
   } else if (finished) {
-    message = `✓ ${card.answer.join(', ')}`
-    messageClass = 'status correct'
+    message = `✓ ${card.answer[card.answer.length - 1]}`
+    messageClass = 'correct'
   } else if (replying) {
     message = `✓ ${latest.san}`
-    messageClass = 'status correct'
+    messageClass = 'correct'
   } else if (revealed) {
     message = `Answer: ${expected.san}`
   } else if (wrongMove) {
     message = `✗ ${wrongMove.san}`
-    messageClass = 'status wrong'
+    messageClass = 'wrong'
   }
 
   return (
@@ -155,12 +140,12 @@ export default function Flashcard({ card, onNext }) {
         </div>
 
         <div className="card-info">
-          <div className="text-box">
-            <p>{card.prompt}</p>
-            {card.answer.length > 1 && (
-              <p>{Math.min(step, card.answer.length)} / {card.answer.length}</p>
-            )}
-            <p role="status" className={messageClass}>{message}</p>
+          <div className="text-boxes">
+            <p className="text-box prompt">{card.prompt}</p>
+            <div className="text-box status">
+              <span>{Math.min(step, card.answer.length)} / {card.answer.length}</span>
+              <span role="status" className={messageClass}>{message}</span>
+            </div>
           </div>
 
           <div className="card-buttons">

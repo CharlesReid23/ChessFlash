@@ -16,5 +16,12 @@
         "prompt": "Play the next move in the Scotch Gambit",
         "answer": ["c3"],
         "responses": []
+    },
+    {
+        "id": "2",
+        "fen": "r2r3k/pp4pp/7N/8/2Q5/8/PP4PP/7K w - - 0 1",
+        "prompt": "Smothered mate",
+        "answer": ["Qg8+", "Nf7#"],
+        "responses": ["Rxg8"]
     }
 ]

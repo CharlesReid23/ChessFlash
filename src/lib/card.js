@@ -1,0 +1,34 @@
+import { Chess } from 'chess.js'
+
+// Set up the starting position of a card, which comes from one of:
+//   pgn: the position after its last move, with the earlier moves as history.
+//        PGNs that start from a custom position ([FEN "..."] tag) work too.
+//   fen: only the position, so there is no history
+// With neither, the card starts from the normal starting position.
+function loadPosition(card) {
+  if (card.pgn) {
+    const game = new Chess()
+    game.loadPgn(card.pgn)
+    return game
+  }
+  return card.fen ? new Chess(card.fen.trim()) : new Chess()
+}
+
+// Turn a card from the deck into what Flashcard needs. Throws if the position
+// is invalid or a move in the line is illegal.
+export function loadCard(card) {
+  const game = loadPosition(card)
+  const startFen = game.fen()
+  const orientation = game.turn() === 'w' ? 'white' : 'black'
+  const history = game.history({ verbose: true }) // empty for FEN cards
+
+  // Combine answers and responses into one line: answer, response, answer, ...
+  const line = []
+  card.answer.forEach((san, i) => {
+    line.push(game.move(san))
+    const response = card.responses?.[i]
+    if (response) line.push(game.move(response))
+  })
+
+  return { startFen, orientation, history, line }
+}

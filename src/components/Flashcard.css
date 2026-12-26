@@ -8,10 +8,10 @@
 cg-board square.wrong-move {
   background-color: rgba(204, 51, 51, 0.55);
 }
-.status.wrong {
+.status .wrong {
   color: #b33;
 }
-.status.correct {
+.status .correct {
   color: #2a7d2a;
 }
 
@@ -26,17 +26,21 @@ cg-board square.wrong-move {
 .board-column {
   width: var(--board-size);
 }
-/* Text box on the left, buttons on the right, level with the move list buttons */
+/* Text boxes on the left, buttons on the right, level with the move list buttons */
 .card-info {
   display: grid;
-  grid-template-columns: 1fr 232px; /* fixed, so the box never changes width */
+  grid-template-columns: 1fr 232px; /* fixed, so the boxes never change width */
   align-items: start;
   gap: 8px;
   margin-top: 8px;
 }
+.text-boxes {
+  display: grid;
+  gap: 8px;
+}
 .text-box {
   box-sizing: border-box;
-  min-height: 98px; /* space for four lines, so it doesn't jump around */
+  margin: 0;
   padding: 8px 12px;
   border: 1px solid #ddd;
   border-radius: 4px;
@@ -46,8 +50,13 @@ cg-board square.wrong-move {
   font-size: 15px;
   line-height: 20px;
 }
-.text-box p {
-  margin: 0;
+.text-box.prompt {
+  min-height: 58px; /* space for two lines, so the status box stays put */
+}
+.text-box.status {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 .card-buttons {
   display: flex;
