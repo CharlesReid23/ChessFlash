@@ -86,9 +86,12 @@ export default function Flashcard({ card, onNext }) {
       ? [{ orig: expected.from, dest: expected.to, brush: 'green' }]
       : []
 
-  let message = card.prompt
+  // Feedback shown under the prompt
+  let message = ''
   let messageClass = 'status'
-  if (finished) {
+  if (!live) {
+    message = 'Earlier position. Press » to continue.'
+  } else if (finished) {
     message = `Correct: ${card.answer.join(', ')}`
     messageClass = 'status correct'
   } else if (replying) {
@@ -119,13 +122,13 @@ export default function Flashcard({ card, onNext }) {
         </div>
 
         <div className="card-info">
-          <p role="status" className={messageClass}>{message}</p>
-          {wrongMove && !revealed && <p>{card.prompt}</p>}
-          {card.answer.length > 1 && !finished && (
-            <p>Move {step} of {card.answer.length}</p>
-          )}
-
-          {!live && <p>Viewing an earlier position. Go to the last move to continue.</p>}
+          <div className="text-box">
+            <p>{card.prompt}</p>
+            {card.answer.length > 1 && (
+              <p>Move {Math.min(step, card.answer.length)} of {card.answer.length}</p>
+            )}
+            <p role="status" className={messageClass}>{message}</p>
+          </div>
 
           <div className="card-buttons">
             {wrongMove && !revealed && (

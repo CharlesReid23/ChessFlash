@@ -25,11 +25,9 @@ cg-board square.wrong-move {
 }
 .status.wrong {
   color: #b33;
-  font-weight: bold;
 }
 .status.correct {
   color: #2a7d2a;
-  font-weight: bold;
 }
 
 .flashcard {
@@ -42,12 +40,43 @@ cg-board square.wrong-move {
 .board-column {
   width: var(--board-size);
 }
-.card-info p {
-  margin: 12px 0;
+/* Text box on the left, buttons on the right, level with the move list buttons */
+.card-info {
+  display: grid;
+  grid-template-columns: 1fr 232px; /* fixed, so the box never changes width */
+  align-items: start;
+  gap: 8px;
+  margin-top: 8px;
+}
+.text-box {
+  box-sizing: border-box;
+  min-height: 118px; /* space for five lines, so it doesn't jump around */
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  font-family: sans-serif;
+  font-size: 15px;
+  line-height: 20px;
+}
+.text-box p {
+  margin: 0;
 }
 .card-buttons {
   display: flex;
+  justify-content: flex-end;
   gap: 4px;
+}
+.flashcard .card-buttons button {
+  width: 114px;
+  padding: 0;
+}
+@media (max-width: 533px) {
+  /* the board is narrower than 480px here, so stack them */
+  .card-info {
+    grid-template-columns: 1fr;
+  }
 }
 .move-controls {
   display: grid;
