@@ -3,12 +3,11 @@ import CreateCard from './components/CreateCard'
 import Flashcard from './components/Flashcard'
 import sampleDeck from './data/sample-deck.json'
 import { loadCard } from './lib/card'
+import { downloadDeck, readDeckFile } from './lib/deckFile'
 import { goBack, navigate, paths, useRoute } from './lib/route'
 import { dueCards, gradeCard } from './lib/schedule'
 import {
   TEST_DECK,
-  exportBackup,
-  importBackup,
   readDecks,
   readProgress,
   writeDecks,
@@ -171,22 +170,29 @@ export default function App() {
     })
   }
 
-  async function handleImport(file) {
-    let backup
+  // Add a deck from a file, with its progress
+  async function importDeck(file) {
+    let added
     try {
-      backup = JSON.parse(await file.text())
+      added = readDeckFile(await file.text())
     } catch {
-      backup = null
-    }
-    if (backup?.app !== 'chessflash' || !Array.isArray(backup.decks)) {
-      window.alert('Not a ChessFlash file')
+      window.alert('Not a ChessFlash deck')
       return
     }
-    if (!window.confirm('Replace all decks and progress?')) return
+
+    // "Name (2)" if there already is a deck called "Name"
+    const { name } = added.deck
+    const isTaken = (name) => savedDecks.some((saved) => saved.name === name)
+    for (let i = 2; isTaken(added.deck.name); i += 1) added.deck.name = `${name} (${i})`
+
     trySave(() => {
-      importBackup(backup)
-      setSavedDecks(readDecks())
-      setProgress(readProgress())
+      saveDecks([...savedDecks, added.deck])
+      try {
+        saveProgress((progress) => ({ ...progress, ...added.progress }))
+      } catch (error) {
+        saveDecks(savedDecks) // all or nothing
+        throw error
+      }
     })
   }
 
@@ -198,8 +204,8 @@ export default function App() {
         onPractice={(id) => navigate(paths.practice(id))}
         onEdit={(id) => navigate(paths.deck(id))}
         onCreate={createDeck}
-        onExport={exportBackup}
-        onImport={handleImport}
+        onExport={(deck) => downloadDeck(deck, progress)}
+        onImport={importDeck}
       />
     )
   }

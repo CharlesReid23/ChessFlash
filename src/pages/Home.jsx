@@ -2,6 +2,15 @@ import { useRef, useState } from 'react'
 import '../components/Flashcard.css'
 import './pages.css'
 
+// A floppy disk
+function SaveIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M2.5 2.5h10l3 3v10h-13z M5.5 2.5v4h6v-4 M5 15.5v-6h8v6" />
+    </svg>
+  )
+}
+
 export default function Home({
   decks,
   onStudy,
@@ -48,6 +57,14 @@ export default function Home({
                 Practice
               </button>
               <button onClick={() => onEdit(deck.id)} aria-label={`Edit ${deck.name}`}>Edit</button>
+              <button
+                className="icon"
+                onClick={() => onExport(deck)}
+                title="Export"
+                aria-label={`Export ${deck.name}`}
+              >
+                <SaveIcon />
+              </button>
             </div>
           </li>
         ))}
@@ -62,19 +79,16 @@ export default function Home({
           onChange={(event) => setName(event.target.value)}
         />
         <button disabled={!name.trim()}>Create</button>
-      </form>
-      <div className="page-row backup">
-        <button onClick={onExport}>Export</button>
-        <button onClick={() => fileRef.current.click()}>Import</button>
+        <button type="button" onClick={() => fileRef.current.click()}>Import</button>
         <input
           ref={fileRef}
           type="file"
           accept=".json,application/json"
-          aria-label="Import file"
+          aria-label="Import deck"
           hidden
           onChange={handleFile}
         />
-      </div>
+      </form>
     </main>
   )
 }

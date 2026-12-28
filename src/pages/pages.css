@@ -34,10 +34,6 @@
   height: 34px; /* level with the buttons */
   padding-block: 0;
 }
-.page-row.backup {
-  justify-content: center;
-  margin-top: 24px;
-}
 .page-row.done {
   justify-content: center;
 }
@@ -61,6 +57,18 @@
 .deck-buttons {
   display: flex;
   gap: 8px;
+}
+.page button.icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  padding: 0;
+}
+.icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 .card-grid {
   --board-size: 200px; /* a multiple of 8, like the large board */

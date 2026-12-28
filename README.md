@@ -60,7 +60,7 @@ Editing a card keeps its progress, and deleting it removes the progress. To chan
 4. Play the line on the board, alternating between your answers and the opponent's responses. The line has to end on one of your answers.
 5. Press **Save**.
 
-Your decks and progress are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. **Export** on the home page saves everything to a file, and **Import** replaces everything with such a file, for example on another device. Use **Edit** or **Delete** below a card to change or remove it. Changing the position clears the recorded line.
+Your decks and progress are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. To back up a deck or move it to another device, press the floppy disk next to it to save it with its progress as a file, and load that file with **Import**. An imported deck is always added as a new one. Use **Edit** or **Delete** below a card to change or remove it. Changing the position clears the recorded line.
 
 ## Card format
 
@@ -109,6 +109,7 @@ src/
   lib/
     card.js            Turns a card into a position and a line of moves
     position.js        Reads, checks and edits FEN and PGN positions
+    deckFile.js        Saves a deck to a file, and reads it back
     route.js           Gives each page its own address
     schedule.js        Decides which cards are due, with FSRS
     storage.js         Saves the user's decks and progress in the browser
