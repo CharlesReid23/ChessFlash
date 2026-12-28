@@ -1,0 +1,56 @@
+import { useSyncExternalStore } from 'react'
+
+// Every page has its own address, after a # so that it works on any web server:
+//   #/                          home
+//   #/deck/<deck>               the cards in a deck
+//   #/deck/<deck>/new           making a card
+//   #/deck/<deck>/edit/<card>   changing a card
+//   #/study/<deck>              the cards that are due
+//   #/practice/<deck>/<turn>    every card, where `turn` is how many were shown before
+export const paths = {
+  home: () => '/',
+  deck: (deck) => `/deck/${encodeURIComponent(deck)}`,
+  newCard: (deck) => `/deck/${encodeURIComponent(deck)}/new`,
+  editCard: (deck, card) => `/deck/${encodeURIComponent(deck)}/edit/${encodeURIComponent(card)}`,
+  study: (deck) => `/study/${encodeURIComponent(deck)}`,
+  practice: (deck, turn = 0) => `/practice/${encodeURIComponent(deck)}/${turn}`,
+}
+
+function parse(hash) {
+  let parts
+  try {
+    parts = hash.replace(/^#?\/?/, '').split('/').map(decodeURIComponent)
+  } catch {
+    return { name: 'home' } // not a valid address
+  }
+  const [name, deckId, action, cardId] = parts
+  if (name === 'study') return { name, deckId }
+  if (name === 'practice') return { name, deckId, turn: /^\d{1,9}$/.test(action) ? Number(action) : 0 }
+  if (name === 'deck' && action === 'new') return { name: 'new', deckId }
+  if (name === 'deck' && action === 'edit') return { name: 'edit', deckId, cardId }
+  if (name === 'deck') return { name, deckId }
+  return { name: 'home' }
+}
+
+function subscribe(callback) {
+  window.addEventListener('popstate', callback) // also fires when the # part is edited
+  return () => window.removeEventListener('popstate', callback)
+}
+
+// The current page
+export function useRoute() {
+  return parse(useSyncExternalStore(subscribe, () => window.location.hash))
+}
+
+// Go to one of the `paths`. With `replace`, the back button skips the current page.
+export function navigate(path, { replace = false } = {}) {
+  if (replace) window.history.replaceState(window.history.state, '', `#${path}`)
+  else window.history.pushState({ inApp: true }, '', `#${path}`)
+  window.dispatchEvent(new PopStateEvent('popstate')) // the browser only does this for "back"
+}
+
+// Go to the previous page, or to `fallback` if the site was opened on this one
+export function goBack(fallback) {
+  if (window.history.state?.inApp) window.history.back()
+  else navigate(fallback, { replace: true })
+}

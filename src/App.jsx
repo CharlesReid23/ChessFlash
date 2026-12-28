@@ -3,8 +3,17 @@ import CreateCard from './components/CreateCard'
 import Flashcard from './components/Flashcard'
 import sampleDeck from './data/sample-deck.json'
 import { loadCard } from './lib/card'
+import { goBack, navigate, paths, useRoute } from './lib/route'
 import { dueCards, gradeCard } from './lib/schedule'
-import { TEST_DECK, readDecks, readProgress, writeDecks, writeProgress } from './lib/storage'
+import {
+  TEST_DECK,
+  exportBackup,
+  importBackup,
+  readDecks,
+  readProgress,
+  writeDecks,
+  writeProgress,
+} from './lib/storage'
 import Deck from './pages/Deck'
 import Done from './pages/Done'
 import Home from './pages/Home'
@@ -12,6 +21,8 @@ import Home from './pages/Home'
 // Skip cards with an invalid position or move, so they don't crash the page
 function isPlayable(card) {
   try {
+    if (typeof card.id !== 'string') throw new Error('no id')
+    if (typeof card.prompt !== 'string') throw new Error('no prompt')
     loadCard(card)
     return true
   } catch (error) {
@@ -27,14 +38,11 @@ export default function App() {
   const [progress, setProgress] = useState(readProgress)
   const [now, setNow] = useState(() => new Date()) // for the number of due cards
 
-  // 'home', or with a deckId:
-  //   'deck':     its cards
-  //   'study':    the cards that are due. `cardId` is the current one, or null when done.
-  //   'practice': all its cards, without affecting when they are due
-  const [page, setPage] = useState({ name: 'home' })
-  const [turn, setTurn] = useState(0) // how many cards were shown
-  const [graded, setGraded] = useState(false) // only the first result of a card counts
-  const [editing, setEditing] = useState(null) // the card being changed, or 'new'
+  const route = useRoute()
+
+  // The card being studied: { deckId, cardId, turn, graded }. `cardId` is null when no more
+  // cards are due, and `graded` is there because only the first result of a card counts.
+  const [session, setSession] = useState(null)
 
   // `cards` are all the cards to show, `ownCards` the saved ones that can be changed
   const decks = useMemo(
@@ -46,13 +54,36 @@ export default function App() {
       }),
     [savedDecks],
   )
-  const deck = decks.find((deck) => deck.id === page.deckId)
+  const deck = decks.find((deck) => deck.id === route.deckId)
 
-  // Cards may have become due while the user was away
+  // Start with the card that is due first, out of `cards`
+  function startSession(cards = deck.cards) {
+    const [next] = dueCards(cards, progress, new Date())
+    setSession({
+      deckId: deck.id,
+      cardId: next?.id ?? null,
+      turn: (session?.turn ?? 0) + 1,
+      graded: false,
+    })
+  }
+
+  // Keep the current card while making or changing one, so the user can return to it
+  const inEditor = route.name === 'new' || route.name === 'edit'
+  if (deck && route.name === 'study') {
+    if (session?.deckId !== deck.id) startSession()
+  } else if (session && !inEditor) {
+    setSession(null)
+  }
+
+  // Cards may have become due while the user was away, or on another page
   useEffect(() => {
     const update = () => setNow(new Date())
     window.addEventListener('focus', update)
-    return () => window.removeEventListener('focus', update)
+    window.addEventListener('popstate', update)
+    return () => {
+      window.removeEventListener('focus', update)
+      window.removeEventListener('popstate', update)
+    }
   }, [])
 
   // Throws if the browser refuses to store the decks
@@ -92,35 +123,9 @@ export default function App() {
     }
   }
 
-  function goHome() {
-    setNow(new Date())
-    setPage({ name: 'home' })
-  }
-
-  function openDeck(deckId) {
-    setPage({ name: 'deck', deckId })
-  }
-
-  // Show the card that is due first, out of `cards`
-  function showDue(deckId, cards) {
-    const [next] = dueCards(cards, progress, new Date())
-    setPage({ name: 'study', deckId, cardId: next?.id ?? null })
-    setTurn(turn + 1)
-    setGraded(false)
-  }
-
-  function study(deckId) {
-    showDue(deckId, decks.find((deck) => deck.id === deckId).cards)
-  }
-
-  function practice(deckId) {
-    setTurn(0)
-    setPage({ name: 'practice', deckId })
-  }
-
   function grade(card, correct) {
-    if (graded) return
-    setGraded(true)
+    if (session.graded) return
+    setSession({ ...session, graded: true })
     trySave(() =>
       saveProgress((progress) => ({
         ...progress,
@@ -131,39 +136,57 @@ export default function App() {
 
   function createDeck(name) {
     const id = `deck-${Date.now()}`
-    if (trySave(() => saveDecks([...savedDecks, { id, name, cards: [] }]))) openDeck(id)
+    if (trySave(() => saveDecks([...savedDecks, { id, name, cards: [] }]))) navigate(paths.deck(id))
   }
 
   function deleteDeck() {
     if (!window.confirm(`Delete ${deck.name}?`)) return
     trySave(() => {
       saveDecks(savedDecks.filter((saved) => saved.id !== deck.id))
-      goHome()
+      navigate(paths.home(), { replace: true })
       forgetCards(deck.cards)
     })
   }
 
-  // CreateCard shows the error if this throws
-  function saveCard(card) {
-    if (editing === 'new') {
-      saveDeck(({ cards }) => ({ cards: [...cards, card] }))
-      if (page.name === 'practice') setTurn(deck.cards.length) // show the new card
-    } else {
-      saveDeck(({ cards }) => ({ cards: cards.map((old) => (old === editing ? card : old)) }))
-    }
-    setEditing(null)
+  // CreateCard shows the error if this throws. `old` is the card to replace, if any.
+  function saveCard(card, old) {
+    saveDeck(({ cards }) => ({
+      cards: old ? cards.map((other) => (other === old ? card : other)) : [...cards, card],
+    }))
+    goBack(paths.deck(deck.id))
   }
 
   function deleteCard(card) {
     if (!window.confirm('Delete this card?')) return
     trySave(() => {
       saveDeck(({ cards }) => ({ cards: cards.filter((old) => old !== card) }))
-      if (page.name === 'study') {
-        showDue(deck.id, deck.cards.filter((other) => other !== card))
-      } else {
-        setTurn(turn % deck.cards.length) // the next card moves into its place
+      if (route.name === 'study') {
+        startSession(deck.cards.filter((other) => other !== card))
+      } else if (route.name === 'practice') {
+        // The next card moves into its place
+        const place = route.turn % deck.cards.length
+        navigate(paths.practice(deck.id, place), { replace: true })
       }
       forgetCards([card])
+    })
+  }
+
+  async function handleImport(file) {
+    let backup
+    try {
+      backup = JSON.parse(await file.text())
+    } catch {
+      backup = null
+    }
+    if (backup?.app !== 'chessflash' || !Array.isArray(backup.decks)) {
+      window.alert('Not a ChessFlash file')
+      return
+    }
+    if (!window.confirm('Replace all decks and progress?')) return
+    trySave(() => {
+      importBackup(backup)
+      setSavedDecks(readDecks())
+      setProgress(readProgress())
     })
   }
 
@@ -171,48 +194,63 @@ export default function App() {
     return (
       <Home
         decks={decks.map((deck) => ({ ...deck, due: dueCards(deck.cards, progress, now).length }))}
-        onStudy={study}
-        onPractice={practice}
-        onEdit={openDeck}
+        onStudy={(id) => navigate(paths.study(id))}
+        onPractice={(id) => navigate(paths.practice(id))}
+        onEdit={(id) => navigate(paths.deck(id))}
         onCreate={createDeck}
+        onExport={exportBackup}
+        onImport={handleImport}
       />
     )
   }
 
-  if (editing) {
+  const goHome = () => navigate(paths.home())
+  const practice = () => navigate(paths.practice(deck.id))
+  const makeCard = () => navigate(paths.newCard(deck.id))
+  const editCard = (card) => navigate(paths.editCard(deck.id, card.id))
+
+  const edited = route.name === 'edit' && deck.ownCards.find((card) => card.id === route.cardId)
+  if (route.name === 'new' || edited) {
     return (
       <CreateCard
-        card={editing === 'new' ? undefined : editing}
-        onSave={saveCard}
-        onCancel={() => setEditing(null)}
+        key={edited ? edited.id : 'new'}
+        card={edited || undefined}
+        onSave={(card) => saveCard(card, edited)}
+        onCancel={() => goBack(paths.deck(deck.id))}
       />
     )
   }
 
-  // Without cards there is nothing to study
-  if (page.name === 'deck' || deck.cards.length === 0) {
+  // Also for a card that doesn't exist, and because without cards there is nothing to study
+  if (route.name === 'deck' || route.name === 'edit' || deck.cards.length === 0) {
     return (
       <Deck
         key={deck.id}
         deck={deck}
         onHome={goHome}
-        onStudy={() => study(deck.id)}
-        onPractice={() => practice(deck.id)}
+        onStudy={() => navigate(paths.study(deck.id))}
+        onPractice={practice}
         onRename={(name) => trySave(() => saveDeck(() => ({ name })))}
         onDelete={deck.builtIn ? undefined : deleteDeck}
-        onNewCard={() => setEditing('new')}
-        onEditCard={setEditing}
+        onNewCard={makeCard}
+        onEditCard={editCard}
         onDeleteCard={deleteCard}
       />
     )
   }
 
-  const studying = page.name === 'study'
+  const studying = route.name === 'study'
+  const turn = studying ? session?.turn : route.turn
   const card = studying
-    ? deck.cards.find((card) => card.id === page.cardId)
+    ? deck.cards.find((card) => card.id === session?.cardId)
     : deck.cards[turn % deck.cards.length] // loops back to the start
-  if (!card) return <Done onHome={goHome} onPractice={() => practice(deck.id)} />
+  if (!card) return <Done onHome={goHome} onPractice={practice} />
   const isOwn = deck.ownCards.includes(card)
+
+  function showNext() {
+    if (studying) startSession()
+    else navigate(paths.practice(deck.id, turn + 1), { replace: true })
+  }
 
   // A new key gives us a fresh Flashcard each time
   return (
@@ -220,10 +258,10 @@ export default function App() {
       key={`${turn}-${card.id}`}
       card={card}
       onResult={studying ? (correct) => grade(card, correct) : undefined}
-      onNext={() => (studying ? study(deck.id) : setTurn(turn + 1))}
+      onNext={showNext}
       onHome={goHome}
-      onNew={() => setEditing('new')}
-      onEdit={isOwn ? () => setEditing(card) : undefined}
+      onNew={makeCard}
+      onEdit={isOwn ? () => editCard(card) : undefined}
       onDelete={isOwn ? () => deleteCard(card) : undefined}
     />
   )

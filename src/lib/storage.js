@@ -18,7 +18,8 @@ function readList(key) {
 
 export function readDecks() {
   const decks = readList(KEY)?.filter(
-    (deck) => typeof deck?.name === 'string' && Array.isArray(deck.cards),
+    (deck) =>
+      typeof deck?.id === 'string' && typeof deck.name === 'string' && Array.isArray(deck.cards),
   )
   if (decks?.some((deck) => deck.id === TEST_DECK)) return decks
   const testDeck = { id: TEST_DECK, name: 'test-deck', cards: readList(OLD_KEY) ?? [] }
@@ -30,13 +31,15 @@ export function writeDecks(decks) {
   localStorage.setItem(KEY, JSON.stringify(decks))
 }
 
+const isDate = (text) => !Number.isNaN(Date.parse(text))
+
 // See schedule.js for what is in it
 export function readProgress() {
   try {
     const progress = JSON.parse(localStorage.getItem(PROGRESS_KEY)) ?? {}
     return Object.fromEntries(
       Object.entries(progress).filter(
-        ([, entry]) => entry?.schedule?.due && entry.reviews?.length > 0,
+        ([, entry]) => isDate(entry?.schedule?.due) && isDate(entry.reviews?.[0]?.time),
       ),
     )
   } catch {
@@ -47,4 +50,37 @@ export function readProgress() {
 // Throws if the browser refuses to store it
 export function writeProgress(progress) {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress))
+}
+
+// Download all decks and progress as a file. The built-in cards aren't in it.
+export function exportBackup() {
+  const now = new Date()
+  const backup = {
+    app: 'chessflash',
+    version: 1, // for when the format changes
+    exported: now.toISOString(),
+    decks: readDecks(),
+    progress: readProgress(),
+  }
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }),
+  )
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `chessflash-${now.toLocaleDateString('sv')}.json` // 2026-12-31
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000) // after the download has started
+}
+
+// Replace everything with a file from exportBackup. If the browser refuses to store it,
+// this puts back what was there and throws.
+export function importBackup({ decks, progress }) {
+  const oldDecks = readDecks()
+  writeDecks(decks)
+  try {
+    writeProgress(progress ?? {})
+  } catch (error) {
+    writeDecks(oldDecks)
+    throw error
+  }
 }

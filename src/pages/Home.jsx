@@ -1,8 +1,17 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import '../components/Flashcard.css'
 import './pages.css'
 
-export default function Home({ decks, onStudy, onPractice, onEdit, onCreate }) {
+export default function Home({
+  decks,
+  onStudy,
+  onPractice,
+  onEdit,
+  onCreate,
+  onExport,
+  onImport,
+}) {
+  const fileRef = useRef(null)
   const [name, setName] = useState('')
 
   function handleSubmit(event) {
@@ -10,9 +19,14 @@ export default function Home({ decks, onStudy, onPractice, onEdit, onCreate }) {
     onCreate(name.trim())
   }
 
+  function handleFile(event) {
+    const [file] = event.target.files
+    if (file) onImport(file)
+    event.target.value = '' // so the same file can be chosen again
+  }
+
   return (
     <main className="page home">
-      <h1>ChessFlash</h1>
       <ul className="deck-list">
         {decks.map((deck) => (
           <li key={deck.id} className="text-box">
@@ -49,6 +63,18 @@ export default function Home({ decks, onStudy, onPractice, onEdit, onCreate }) {
         />
         <button disabled={!name.trim()}>Create</button>
       </form>
+      <div className="page-row backup">
+        <button onClick={onExport}>Export</button>
+        <button onClick={() => fileRef.current.click()}>Import</button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,application/json"
+          aria-label="Import file"
+          hidden
+          onChange={handleFile}
+        />
+      </div>
     </main>
   )
 }

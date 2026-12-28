@@ -1,0 +1,25 @@
+.top-bar {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 40px; /* the board leaves space for this, see Flashcard.css */
+  margin: -8px -8px 8px; /* up to the edges of the window */
+  padding: 0 16px;
+  border-bottom: 1px solid #ddd;
+  font-family: sans-serif;
+  font-size: 15px;
+}
+.top-bar a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #333;
+  text-decoration: none;
+}
+.top-bar a:first-child {
+  font-weight: bold;
+}
+.top-bar a:hover {
+  text-decoration: underline;
+}

@@ -9,6 +9,7 @@
 }
 .page.home {
   max-width: 560px;
+  padding-top: 16px;
 }
 .page h1 {
   margin: 24px 0;
@@ -32,6 +33,10 @@
   min-width: 0;
   height: 34px; /* level with the buttons */
   padding-block: 0;
+}
+.page-row.backup {
+  justify-content: center;
+  margin-top: 24px;
 }
 .page-row.done {
   justify-content: center;
