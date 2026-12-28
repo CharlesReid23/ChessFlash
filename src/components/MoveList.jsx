@@ -33,7 +33,8 @@ function fitRows(rows, capacity, currentRow) {
 
 // `current` is the move shown on the board (undefined at the start position).
 // `numbered` is whether to show the move numbers. `prompt` is shown above the moves.
-export default function MoveList({ prompt, moves, current, tries, numbered }) {
+// `onSelect` gets the number of moves up to the clicked one, or null if it is the last.
+export default function MoveList({ prompt, moves, current, tries, numbered, onSelect }) {
   const rowsRef = useRef(null)
   const [capacity, setCapacity] = useState(12)
 
@@ -61,8 +62,17 @@ export default function MoveList({ prompt, moves, current, tries, numbered }) {
 
   function cell(move, row) {
     // "..." marks a missing White move when a game starts with Black
-    const text = move ? move.san : row.w ? '' : '...'
-    return <span className={move && move === current ? 'move current' : 'move'}>{text}</span>
+    if (!move) return <span className="move">{row.w ? '' : '...'}</span>
+    const position = moves.indexOf(move) + 1
+    return (
+      <button
+        className={move === current ? 'move current' : 'move'}
+        aria-current={move === current}
+        onClick={() => onSelect(position === moves.length ? null : position)}
+      >
+        {move.san}
+      </button>
+    )
   }
 
   return (

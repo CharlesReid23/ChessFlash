@@ -50,7 +50,23 @@
 .move {
   padding: 0 10px;
 }
-.move.current {
+/* Not like the other buttons */
+.flashcard .move-list button.move {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+.flashcard .move-list button.move:hover {
+  background: #eaf3fb;
+}
+.flashcard .move-list button.move:focus-visible {
+  outline-offset: -2px; /* the list cuts off anything outside it */
+}
+.flashcard .move-list button.move.current {
   background: #cfe3f6;
   font-weight: bold;
 }

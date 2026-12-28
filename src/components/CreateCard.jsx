@@ -64,6 +64,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
   const [line, setLine] = useState(initial.line)
   const [promotion, setPromotion] = useState(null) // a pawn move waiting for its piece
   const [saveError, setSaveError] = useState('')
+  const [viewed, setViewed] = useState(null) // moves shown after clicking one, null = all
 
   const { moves, ply } = setup
   const history = moves.slice(0, ply)
@@ -139,7 +140,9 @@ export default function CreateCard({ card, onSave, onCancel }) {
   // Recording
   const lineFen = line.at(-1)?.after ?? startFen
   const played = [...history, ...line]
-  const latest = played.at(-1)
+  const live = viewed === null
+  const shown = live ? played : played.slice(0, viewed)
+  const latest = shown.at(-1)
   const latestSquares = latest ? [latest.from, latest.to] : fenLastMove
 
   function record(move) {
@@ -156,6 +159,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
   }
 
   function undo() {
+    setViewed(null)
     if (promotion) setPromotion(null)
     else setLine(line.slice(0, -1))
   }
@@ -181,6 +185,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
   let status = ''
   if (origins) status = origins.size > 0 ? 'Take back last move' : 'No move possible'
   else if (!recording) status = defaultPrompt(turn)
+  else if (!live) status = 'Click last move to continue'
   else if (promotion) status = 'Promote to'
   else if (!lineOver) {
     status = `${line.length % 2 === 0 ? 'Answer' : 'Response'} ${Math.floor(line.length / 2) + 1}`
@@ -207,7 +212,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
       </div>
       {recording ? (
         <div className="card-buttons">
-          <button onClick={() => { setRecording(false); setPromotion(null) }}>Back</button>
+          <button onClick={() => { setRecording(false); setPromotion(null); setViewed(null) }}>Back</button>
           <button onClick={save} disabled={!endsOnAnswer || promotion !== null}>Save</button>
         </div>
       ) : (
@@ -225,17 +230,17 @@ export default function CreateCard({ card, onSave, onCancel }) {
         <div className="board-column">
           <div ref={boardRef} className="board-frame">
             <Board
-              fen={lineFen}
+              fen={live ? lineFen : latest.after}
               lastMove={latestSquares}
               orientation={turn === 'w' ? 'white' : 'black'}
-              interactive={promotion === null}
+              interactive={live && promotion === null}
               onMove={handleMove}
             />
           </div>
           {info}
           <AnalysisLinks
-            fen={lineFen}
-            moves={played}
+            fen={live ? lineFen : latest.after}
+            moves={shown}
             orientation={turn === 'w' ? 'white' : 'black'}
           />
         </div>
@@ -246,6 +251,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
             current={latest}
             tries={[]}
             numbered={history.length > 0}
+            onSelect={(position) => { setViewed(position); setPromotion(null) }}
           />
           <div className="card-tools">
             <button onClick={undo} disabled={line.length === 0 && !promotion}>Undo</button>

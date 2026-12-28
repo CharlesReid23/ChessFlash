@@ -194,6 +194,7 @@ export default function Flashcard({
           current={current}
           tries={tries}
           numbered={numbered}
+          onSelect={setViewed}
         />
         <div className="move-controls">
           <button onClick={restart} title="Reset card" aria-label="Reset card">↺</button>
