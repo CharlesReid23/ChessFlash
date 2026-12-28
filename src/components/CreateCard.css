@@ -48,6 +48,7 @@ textarea.text-box {
 }
 .setup-row span {
   text-align: center;
+  white-space: nowrap;
 }
 .flashcard .setup-row button {
   padding: 0;

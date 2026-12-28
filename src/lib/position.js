@@ -1,4 +1,4 @@
-import { Chess, DEFAULT_POSITION } from 'chess.js'
+import { Chess, DEFAULT_POSITION, SQUARES } from 'chess.js'
 import { read, write } from '@lichess-org/chessground/fen'
 
 export const START_FEN = DEFAULT_POSITION
@@ -107,15 +107,34 @@ export function undoLastMove(fen, lastMove) {
   }
 
   // Play the move again to check it. A pawn capture is only legal with a piece to take.
+  // The side to move now can't have been in check while the other side was moving.
   const taken = { role: 'knight', color: piece.color === 'white' ? 'black' : 'white' }
   const isLegal = [pieces, new Map(pieces).set(to, taken)].some((before) => {
     try {
-      return new Chess(toFen(before)).move({ from, to }).after.split(' ')[0] === after
+      const game = new Chess(toFen(before))
+      const [king] = game.findPiece({ type: 'k', color: turn })
+      if (game.isAttacked(king, game.turn())) return false
+      return game.move({ from, to }).after.split(' ')[0] === after
     } catch {
       return false
     }
   })
   return isLegal ? toFen(pieces) : null
+}
+
+// Where each piece could have come from if it made the last move, as a map of
+// its square -> [earlier squares]
+export function lastMoveOrigins(fen) {
+  const [placement, turn] = fen.split(' ')
+  const pieces = read(placement)
+  const mover = turn === 'w' ? 'black' : 'white'
+  const origins = new Map()
+  for (const [to, { color }] of pieces) {
+    if (color !== mover) continue
+    const from = SQUARES.filter((from) => undoLastMove(fen, [from, to]))
+    if (from.length > 0) origins.set(to, from)
+  }
+  return origins
 }
 
 // Write moves (from chess.js) as a PGN

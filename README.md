@@ -24,6 +24,12 @@ Then open the address it prints, usually <http://localhost:5173>.
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Check the code with Oxlint |
 
+## Decks
+
+The home page lists your decks. **Study** goes through a deck's cards, and **Edit** shows all of them, where you can rename the deck and add, change or remove cards. To make a deck, type a name (spaces are fine) and press **Create**.
+
+`test-deck` contains the built-in cards. These can't be changed in the app, but you can add your own cards to it.
+
 ## Studying
 
 Play the move you think is right. If it is, the opponent replies and you carry on until the line is finished. If it isn't, the piece goes back, the move is marked in red, and you can try again or press **Answer** to see the move.
@@ -38,13 +44,13 @@ Use the buttons under the move list, or scroll over the board, to look back thro
 
 ## Making your own cards
 
-1. Press **New**.
-2. Set up the position. Paste a FEN or a PGN, or place the pieces by hand. With a PGN, use **‹ ›** to pick the move the card starts from.
+1. Press **New card** on a deck's page, or **New** while studying it.
+2. Set up the position. Paste a FEN or a PGN, or place the pieces by hand. With a PGN, use **‹ ›** to pick the move the card starts from. Without one, you can press **Set** next to **Last move** and move a piece back to where it came from. That move is then played when the card opens.
 3. Add a prompt if you want one, then press **Next**.
 4. Play the line on the board, alternating between your answers and the opponent's responses.
 5. Press **Save**.
 
-Your cards are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. A saved card can be deleted but not edited.
+Your decks are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. Use **Edit** or **Delete** below a card to change or remove it. Changing the position clears the recorded line.
 
 ## Card format
 
@@ -78,20 +84,23 @@ Cards with an invalid position or an illegal move are skipped, with a message in
 
 ```
 src/
-  App.jsx              Picks the current card, and switches between studying and creating
+  App.jsx              Keeps the decks, and switches between the pages
+  pages/
+    Home.jsx           The list of decks
+    Deck.jsx           The cards in a deck
   components/
     Flashcard.jsx      Studying a card
-    CreateCard.jsx     Making a card
+    CreateCard.jsx     Making or editing a card
     Board.jsx          A board that only allows legal moves
     BoardEditor.jsx    A board where pieces can be placed freely
     MoveList.jsx       The list of moves
   lib/
     card.js            Turns a card into a position and a line of moves
     position.js        Reads, checks and edits FEN and PGN positions
-    storage.js         Saves the user's cards in the browser
+    storage.js         Saves the user's decks in the browser
     useWheelStep.js    Steps through moves with the scroll wheel
   data/
-    sample-deck.json   The built-in cards
+    sample-deck.json   The built-in cards in test-deck
 ```
 
 ## Built with

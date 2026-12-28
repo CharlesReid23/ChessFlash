@@ -11,7 +11,18 @@
   background: #fff;
   color: #333;
 }
-/* Takes the space left over by the missed moves */
+/* As tall as three rows, or more for a long prompt */
+.move-list .prompt {
+  flex: none;
+  box-sizing: border-box;
+  min-height: 90px;
+  max-height: 150px;
+  overflow-y: auto;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+/* Takes the space left over by the prompt and the missed moves */
 .move-rows {
   flex: 1;
   min-height: 0;

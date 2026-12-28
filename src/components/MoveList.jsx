@@ -32,8 +32,8 @@ function fitRows(rows, capacity, currentRow) {
 }
 
 // `current` is the move shown on the board (undefined at the start position).
-// `numbered` is whether to show the move numbers.
-export default function MoveList({ moves, current, tries, numbered }) {
+// `numbered` is whether to show the move numbers. `prompt` is shown above the moves.
+export default function MoveList({ prompt, moves, current, tries, numbered }) {
   const rowsRef = useRef(null)
   const [capacity, setCapacity] = useState(12)
 
@@ -67,6 +67,7 @@ export default function MoveList({ moves, current, tries, numbered }) {
 
   return (
     <div className="move-list" role="region" aria-label="Moves">
+      {prompt}
       <div className="move-rows" ref={rowsRef}>
         {fitRows(rows, capacity, currentRow).map((row) =>
           row.gap ? (

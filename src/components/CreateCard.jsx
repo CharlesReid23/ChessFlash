@@ -3,10 +3,12 @@ import { Chess } from 'chess.js'
 import Board from './Board'
 import BoardEditor from './BoardEditor'
 import MoveList from './MoveList'
+import { loadCard } from '../lib/card'
 import {
   EMPTY_FEN,
   START_FEN,
   editFen,
+  lastMoveOrigins,
   movesToPgn,
   parsePosition,
   positionError,
@@ -18,19 +20,47 @@ import './CreateCard.css'
 
 const PROMOTIONS = ['q', 'r', 'b', 'n']
 
-// Make a card in two stages: set up the position, then play the answer on the board
-export default function CreateCard({ onSave, onCancel }) {
+const defaultPrompt = (turn) => (turn === 'w' ? 'White to move' : 'Black to move')
+
+// What the screen starts with: a saved card, or an empty one
+function initialValues(card) {
+  if (!card) {
+    return { prompt: '', pgn: '', fen: START_FEN, moves: [], lastMove: null, line: [] }
+  }
+  const { startFen, history, line, lastMove } = loadCard(card)
+  return {
+    // Leave out a prompt that was filled in automatically, so it still follows the turn
+    prompt: card.prompt === defaultPrompt(startFen.split(' ')[1]) ? '' : card.prompt,
+    pgn: (card.pgn ?? '').replace(/^\[\w+ "[?.*]*"\]\s*/gm, ''), // without the empty tags
+    fen: startFen,
+    moves: history,
+    lastMove,
+    line,
+  }
+}
+
+// Make a card in two stages: set up the position, then play the answer on the board.
+// With `card`, change that card instead.
+export default function CreateCard({ card, onSave, onCancel }) {
+  const [initial] = useState(() => initialValues(card))
   const [recording, setRecording] = useState(false)
-  const [prompt, setPrompt] = useState('')
+  const [prompt, setPrompt] = useState(initial.prompt)
 
   // The position. A PGN also has moves, and `ply` is how many of them are played.
   const [fenDraft, setFenDraft] = useState(null) // what is being typed in the FEN box
-  const [pgnText, setPgnText] = useState('')
+  const [pgnText, setPgnText] = useState(initial.pgn)
   const [textError, setTextError] = useState('')
-  const [setup, setSetup] = useState({ fen: START_FEN, moves: [], ply: 0 })
+  const [setup, setSetup] = useState({
+    fen: initial.fen,
+    moves: initial.moves,
+    ply: initial.moves.length,
+  })
+  // For a FEN, the squares of the move before it, such as ['f8', 'c5']. Optional.
+  const [fenLastMove, setFenLastMove] = useState(initial.lastMove)
+  const [origins, setOrigins] = useState(null) // set while that move is being entered
 
   // The recorded moves: answer, response, answer, ...
-  const [line, setLine] = useState([])
+  const [line, setLine] = useState(initial.line)
   const [promotion, setPromotion] = useState(null) // a pawn move waiting for its piece
   const [saveError, setSaveError] = useState('')
 
@@ -45,6 +75,8 @@ export default function CreateCard({ onSave, onCancel }) {
   function changeSetup(next) {
     setSetup(next)
     setLine([]) // the old answer doesn't fit any more
+    setFenLastMove(null)
+    setOrigins(null)
   }
 
   // Each box also accepts the other notation, in case it is pasted in the wrong one
@@ -86,6 +118,7 @@ export default function CreateCard({ onSave, onCancel }) {
   function toggleCastling(right) {
     const next = castling.includes(right) ? castling.replace(right, '') : castling + right
     setFen(editFen(startFen, { castling: next }))
+    setFenLastMove(fenLastMove) // still fits, since no piece has moved
   }
 
   // Choose where in a PGN the card starts
@@ -106,6 +139,7 @@ export default function CreateCard({ onSave, onCancel }) {
   const lineFen = line.at(-1)?.after ?? startFen
   const played = [...history, ...line]
   const latest = played.at(-1)
+  const latestSquares = latest ? [latest.from, latest.to] : fenLastMove
 
   function record(move) {
     setLine([...line, new Chess(lineFen).move(move)])
@@ -129,9 +163,10 @@ export default function CreateCard({ onSave, onCancel }) {
     const sans = line.map((move) => move.san)
     try {
       onSave({
-        id: `own-${Date.now()}`,
+        id: card?.id ?? `own-${Date.now()}`,
         ...(history.length > 0 ? { pgn: movesToPgn(history) } : { fen: startFen }),
-        prompt: prompt.trim() || (turn === 'w' ? 'White to move' : 'Black to move'),
+        ...(fenLastMove && { lastMove: fenLastMove }),
+        prompt: prompt.trim() || defaultPrompt(turn),
         answer: sans.filter((_, i) => i % 2 === 0),
         responses: sans.filter((_, i) => i % 2 === 1),
       })
@@ -142,29 +177,30 @@ export default function CreateCard({ onSave, onCancel }) {
 
   const lineOver = recording && new Chess(lineFen).moves().length === 0
   let status = ''
-  if (!recording) status = turn === 'w' ? 'White to move' : 'Black to move'
+  if (origins) status = origins.size > 0 ? 'Take back last move' : 'No move possible'
+  else if (!recording) status = defaultPrompt(turn)
   else if (promotion) status = 'Promote to'
   else if (!lineOver) {
     status = `${line.length % 2 === 0 ? 'Answer' : 'Response'} ${Math.floor(line.length / 2) + 1}`
   }
   const error = recording ? saveError : setupError
 
+  const promptBox = (
+    <textarea
+      className="text-box prompt"
+      placeholder="Prompt"
+      aria-label="Prompt"
+      rows={2}
+      value={prompt}
+      onChange={(event) => setPrompt(event.target.value)}
+    />
+  )
   const info = (
     <div className="card-info">
-      <div className="text-boxes">
-        <textarea
-          className="text-box prompt"
-          placeholder="Prompt"
-          aria-label="Prompt"
-          rows={2}
-          value={prompt}
-          onChange={(event) => setPrompt(event.target.value)}
-        />
-        <div className="text-box status">
-          <span role="status" className={error ? 'wrong' : ''}>
-            {error ? `✗ ${error}` : status}
-          </span>
-        </div>
+      <div className="text-box status">
+        <span role="status" className={error ? 'wrong' : ''}>
+          {error ? `✗ ${error}` : status}
+        </span>
       </div>
       {recording ? (
         <div className="card-buttons">
@@ -174,7 +210,7 @@ export default function CreateCard({ onSave, onCancel }) {
       ) : (
         <div className="card-buttons">
           <button onClick={onCancel}>Cancel</button>
-          <button onClick={() => setRecording(true)} disabled={setupError !== ''}>Next</button>
+          <button onClick={() => { setRecording(true); setOrigins(null) }} disabled={setupError !== ''}>Next</button>
         </div>
       )}
     </div>
@@ -187,7 +223,7 @@ export default function CreateCard({ onSave, onCancel }) {
           <div ref={boardRef} className="board-frame">
             <Board
               fen={lineFen}
-              lastMove={latest && [latest.from, latest.to]}
+              lastMove={latestSquares}
               orientation={turn === 'w' ? 'white' : 'black'}
               interactive={promotion === null}
               onMove={handleMove}
@@ -196,7 +232,13 @@ export default function CreateCard({ onSave, onCancel }) {
           {info}
         </div>
         <div>
-          <MoveList moves={played} current={latest} tries={[]} numbered={history.length > 0} />
+          <MoveList
+            prompt={promptBox}
+            moves={played}
+            current={latest}
+            tries={[]}
+            numbered={history.length > 0}
+          />
           <div className="card-tools">
             <button onClick={undo} disabled={line.length === 0 && !promotion}>Undo</button>
           </div>
@@ -218,7 +260,9 @@ export default function CreateCard({ onSave, onCancel }) {
   return (
     <BoardEditor
       fen={startFen}
-      lastMove={lastMove && [lastMove.from, lastMove.to]}
+      lastMove={lastMove ? [lastMove.from, lastMove.to] : fenLastMove}
+      origins={origins}
+      onTakeBack={(move) => { setFenLastMove(move); setOrigins(null) }}
       onChange={(placement) => setFen(editFen(startFen, { placement }))}
     >
       {({ board, palette, eraser }) => (
@@ -302,6 +346,28 @@ export default function CreateCard({ onSave, onCancel }) {
                 ))}
               </div>
             ))}
+            {moves.length === 0 && (
+              <div className="setup-row">
+                <span>Last move</span>
+                <button
+                  aria-label="Set last move"
+                  aria-pressed={origins !== null}
+                  disabled={setupError !== ''}
+                  onClick={() => setOrigins(origins ? null : lastMoveOrigins(startFen))}
+                >
+                  {fenLastMove ? fenLastMove.join('–') : 'Set'}
+                </button>
+                <button
+                  title="Clear last move"
+                  aria-label="Clear last move"
+                  disabled={!fenLastMove}
+                  onClick={() => { setFenLastMove(null); setOrigins(null) }}
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+            {promptBox}
             {info}
           </div>
         </div>

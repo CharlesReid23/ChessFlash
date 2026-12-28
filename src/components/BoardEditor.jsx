@@ -13,7 +13,9 @@ const ERASER = 'eraser'
 // A board where pieces can be put anywhere. `onChange` gets the new piece placement
 // (the first part of a FEN). `children` is a function that gets the board, the palette
 // of spare pieces and the eraser, and returns them laid out on the page.
-export default function BoardEditor({ fen, lastMove, onChange, children }) {
+// With `origins` (a map of square -> [earlier squares]), the position can't be changed.
+// Instead, a piece can be moved back to where it came from, which calls `onTakeBack`.
+export default function BoardEditor({ fen, lastMove, onChange, origins, onTakeBack, children }) {
   const elementRef = useRef(null)
   const groundRef = useRef(null)
   const [brush, setBrush] = useState(null) // the piece (or eraser) that clicks put down
@@ -23,8 +25,7 @@ export default function BoardEditor({ fen, lastMove, onChange, children }) {
     groundRef.current = Chessground(elementRef.current, {
       autoCastle: false,
       premovable: { enabled: false },
-      draggable: { deleteOnDropOff: true },
-      movable: { free: true, color: 'both', showDests: false },
+      movable: { color: 'both' },
     })
     return () => groundRef.current.destroy()
   }, [])
@@ -34,17 +35,27 @@ export default function BoardEditor({ fen, lastMove, onChange, children }) {
     ground.set({
       fen,
       lastMove,
+      draggable: { deleteOnDropOff: !origins },
+      movable: {
+        free: !origins,
+        dests: origins ?? undefined,
+        showDests: Boolean(origins),
+        events: { after: (to, from) => origins && onTakeBack([from, to]) },
+      },
       events: {
         change: () => {
-          if (ground.getFen() !== placement) onChange(ground.getFen())
+          if (!origins && ground.getFen() !== placement) onChange(ground.getFen())
         },
       },
     })
-  }, [fen, lastMove, placement, onChange])
+  }, [fen, lastMove, placement, onChange, origins, onTakeBack])
+
+  // Don't keep a piece selected when switching between the two
+  useEffect(() => groundRef.current.selectSquare(null), [origins])
 
   // With a brush, a click changes the square instead of moving its piece
   useEffect(() => {
-    if (!brush) return
+    if (!brush || origins) return
     const element = elementRef.current
 
     function paint(event) {
@@ -65,7 +76,7 @@ export default function BoardEditor({ fen, lastMove, onChange, children }) {
       element.removeEventListener('mousedown', paint, options)
       element.removeEventListener('touchstart', paint, options)
     }
-  }, [brush, placement, onChange])
+  }, [brush, placement, onChange, origins])
 
   function toggle(next) {
     setBrush(brush === next ? null : next)
@@ -88,6 +99,7 @@ export default function BoardEditor({ fen, lastMove, onChange, children }) {
             title={name}
             aria-label={name}
             aria-pressed={brush === piece}
+            disabled={Boolean(origins)}
             onClick={() => toggle(piece)}
             onMouseDown={(event) => dragOut(piece, event)}
             // Chessground's piece images only work on its own <piece> element
@@ -102,6 +114,7 @@ export default function BoardEditor({ fen, lastMove, onChange, children }) {
       title="Erase"
       aria-label="Erase"
       aria-pressed={brush === ERASER}
+      disabled={Boolean(origins)}
       onClick={() => toggle(ERASER)}
     >
       ✕

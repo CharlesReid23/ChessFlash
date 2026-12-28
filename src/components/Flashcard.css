@@ -42,17 +42,13 @@ cg-board square.wrong-move {
   container-type: inline-size;
   width: var(--board-size);
 }
-/* Text boxes on the left, buttons on the right, level with the move list buttons */
+/* Status on the left, buttons on the right, level with the move list buttons */
 .card-info {
   display: grid;
-  grid-template-columns: 1fr 232px; /* fixed, so the boxes never change width */
+  grid-template-columns: 1fr 232px; /* fixed, so the status box never changes width */
   align-items: start;
   gap: 8px;
   margin-top: 8px;
-}
-.text-boxes {
-  display: grid;
-  gap: 8px;
 }
 .text-box {
   box-sizing: border-box;
@@ -65,9 +61,6 @@ cg-board square.wrong-move {
   font-family: sans-serif;
   font-size: 15px;
   line-height: 20px;
-}
-.text-box.prompt {
-  min-height: 58px; /* space for two lines, so the status box stays put */
 }
 .text-box.status {
   display: flex;
@@ -97,12 +90,12 @@ cg-board square.wrong-move {
 }
 .card-tools {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   margin-top: 8px;
 }
-/* Every button on the card shares one look */
-.flashcard button {
+/* Every button shares one look, also on the other pages */
+:is(.flashcard, .page) button {
   height: 34px;
   padding: 0 14px;
   border: 1px solid #ddd;
@@ -114,14 +107,17 @@ cg-board square.wrong-move {
   line-height: 1;
   cursor: pointer;
 }
-.flashcard button:hover:not(:disabled) {
+.flashcard .card-tools button {
+  padding: 0; /* so four fit under the move list */
+}
+:is(.flashcard, .page) button:hover:not(:disabled) {
   background: #cfe3f6;
 }
-.flashcard button[aria-pressed='true'] {
+:is(.flashcard, .page) button[aria-pressed='true'] {
   border-color: #7fb0de;
   background: #cfe3f6;
 }
-.flashcard button:disabled {
+:is(.flashcard, .page) button:disabled {
   background: #f4f4f4;
   color: #bbb;
   cursor: default;

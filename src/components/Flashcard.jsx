@@ -14,8 +14,8 @@ function shiftView(viewed, delta, moveCount) {
   return next >= moveCount ? null : next // also null when there are no moves yet
 }
 
-// `onDelete` is only there for the user's own cards
-export default function Flashcard({ card, onNext, onNew, onDelete }) {
+// `onEdit` and `onDelete` are only there for the user's own cards
+export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelete }) {
   const [played, setPlayed] = useState(0) // how many moves of the line are on the board
   const [wrongMove, setWrongMove] = useState(null) // the last rejected move
   const [revealed, setRevealed] = useState(false)
@@ -132,12 +132,9 @@ export default function Flashcard({ card, onNext, onNew, onDelete }) {
         </div>
 
         <div className="card-info">
-          <div className="text-boxes">
-            <p className="text-box prompt">{card.prompt}</p>
-            <div className="text-box status">
-              <span>{Math.min(step, card.answer.length)} / {card.answer.length}</span>
-              <span role="status" className={messageClass}>{message}</span>
-            </div>
+          <div className="text-box status">
+            <span>{Math.min(step, card.answer.length)} / {card.answer.length}</span>
+            <span role="status" className={messageClass}>{message}</span>
           </div>
 
           <div className="card-buttons">
@@ -151,7 +148,13 @@ export default function Flashcard({ card, onNext, onNew, onDelete }) {
       </div>
 
       <div>
-        <MoveList moves={moves} current={current} tries={tries} numbered={numbered} />
+        <MoveList
+          prompt={<p className="text-box prompt">{card.prompt}</p>}
+          moves={moves}
+          current={current}
+          tries={tries}
+          numbered={numbered}
+        />
         <div className="move-controls">
           <button onClick={restart} title="Reset card" aria-label="Reset card">↺</button>
           <button
@@ -180,7 +183,9 @@ export default function Flashcard({ card, onNext, onNew, onDelete }) {
           </button>
         </div>
         <div className="card-tools">
+          <button onClick={onHome}>Home</button>
           <button onClick={onNew}>New</button>
+          {onEdit && <button onClick={onEdit}>Edit</button>}
           {onDelete && <button onClick={onDelete}>Delete</button>}
         </div>
       </div>
