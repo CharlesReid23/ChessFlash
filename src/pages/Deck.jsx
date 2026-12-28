@@ -14,6 +14,7 @@ export default function Deck({
   onRename,
   onDelete,
   onNewCard,
+  onPracticeCard,
   onEditCard,
   onDeleteCard,
   dialog,
@@ -50,9 +51,16 @@ export default function Deck({
           const { startFen, orientation } = loadCard(card)
           return (
             <li key={card.id}>
-              <div className="thumbnail" inert>
-                <Board fen={startFen} orientation={orientation} interactive={false} />
-              </div>
+              <button
+                className="thumbnail"
+                title="Practice"
+                aria-label={`Practice ${card.prompt}`}
+                onClick={() => onPracticeCard(card)}
+              >
+                <div inert>
+                  <Board fen={startFen} orientation={orientation} interactive={false} />
+                </div>
+              </button>
               <p>{card.prompt}</p>
               {deck.ownCards.includes(card) && (
                 <div className="thumbnail-buttons">

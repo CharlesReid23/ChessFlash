@@ -90,8 +90,7 @@ cg-board square.wrong-move {
   margin-top: 8px;
 }
 .card-tools {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
   gap: 4px;
   margin-top: 8px;
 }
@@ -109,7 +108,8 @@ cg-board square.wrong-move {
   cursor: pointer;
 }
 .flashcard .card-tools button {
-  padding: 0; /* so four fit under the move list */
+  flex: 1 1 auto; /* words get more space than icons */
+  padding: 0; /* so five fit under the move list */
 }
 :is(.flashcard, .page) button:hover:not(:disabled) {
   background: #cfe3f6;

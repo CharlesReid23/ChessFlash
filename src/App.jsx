@@ -5,7 +5,7 @@ import Flashcard from './components/Flashcard'
 import sampleDeck from './data/sample-deck.json'
 import { loadCard } from './lib/card'
 import { downloadDeck, readDeckFile } from './lib/deckFile'
-import { goBack, navigate, paths, useRoute } from './lib/route'
+import { goBack, navigate, paths, returnTo, useRoute } from './lib/route'
 import { dueCards, gradeCard } from './lib/schedule'
 import {
   TEST_DECK,
@@ -266,6 +266,7 @@ export default function App() {
         onRename={(name) => trySave(() => saveDeck(() => ({ name })))}
         onDelete={() => askDeleteDeck(deck)}
         onNewCard={makeCard}
+        onPracticeCard={(card) => navigate(paths.practice(deck.id, deck.cards.indexOf(card)))}
         onEditCard={editCard}
         onDeleteCard={askDeleteCard}
         dialog={dialog}
@@ -294,6 +295,7 @@ export default function App() {
       onResult={studying ? (correct) => grade(card, correct) : undefined}
       onNext={showNext}
       onHome={goHome}
+      onDeck={() => returnTo(paths.deck(deck.id))}
       onNew={makeCard}
       onEdit={isOwn ? () => editCard(card) : undefined}
       onDelete={isOwn ? () => askDeleteCard(card) : undefined}

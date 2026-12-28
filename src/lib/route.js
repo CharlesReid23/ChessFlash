@@ -45,8 +45,19 @@ export function useRoute() {
 // Go to one of the `paths`. With `replace`, the back button skips the current page.
 export function navigate(path, { replace = false } = {}) {
   if (replace) window.history.replaceState(window.history.state, '', `#${path}`)
-  else window.history.pushState({ inApp: true }, '', `#${path}`)
+  else {
+    const from = window.location.hash.slice(1)
+    window.history.pushState({ inApp: true, from }, '', `#${path}`)
+    window.scrollTo(0, 0) // a new page starts at the top
+  }
   window.dispatchEvent(new PopStateEvent('popstate')) // the browser only does this for "back"
+}
+
+// Go to one of the `paths`. If the user came from there, go back instead, so that the browser
+// also scrolls to where they were.
+export function returnTo(path) {
+  if (window.history.state?.from === path) window.history.back()
+  else navigate(path)
 }
 
 // Go to the previous page, or to `fallback` if the site was opened on this one

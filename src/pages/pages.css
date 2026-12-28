@@ -90,6 +90,16 @@
   stroke-width: 3;
   stroke-linecap: round;
 }
+.page button.thumbnail {
+  display: block;
+  width: var(--board-size);
+  height: var(--board-size);
+  padding: 0;
+  border: 0;
+}
+.page button.thumbnail:hover {
+  box-shadow: 0 0 0 4px #cfe3f6;
+}
 .thumbnail coords {
   display: none; /* too small to read */
 }
