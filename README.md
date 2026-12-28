@@ -26,7 +26,7 @@ Then open the address it prints, usually <http://localhost:5173>.
 
 ## Decks
 
-The home page lists your decks. **Study** shows the cards that are due, **Practice** goes through every card without affecting when they are due, and **Edit** shows all of them, where you can rename the deck and add, change or remove cards. To make a deck, type a name (spaces are fine) and press **Create**.
+The home page lists your decks. **Study** shows the cards that are due, **Practice** goes through every card without affecting when they are due, and the pencil shows all of them, where you can rename the deck and add, change or remove cards. The trash can deletes the deck and its progress. To make a deck, type a name (spaces are fine) and press **Create**.
 
 `test-deck` contains the built-in cards. These can't be changed in the app, but you can add your own cards to it.
 
@@ -100,6 +100,7 @@ src/
     Deck.jsx           The cards in a deck
     Done.jsx           Shown when no more cards are due
   components/
+    ConfirmDialog.jsx  Asks before deleting something
     TopBar.jsx         The bar at the top of every page
     Flashcard.jsx      Studying a card
     CreateCard.jsx     Making or editing a card

@@ -4,7 +4,7 @@ import { loadCard } from '../lib/card'
 import '../components/Flashcard.css'
 import './pages.css'
 
-// Every card in a deck. `onDelete` is left out for a deck that can't be deleted.
+// Every card in a deck
 export default function Deck({
   deck,
   onHome,
@@ -15,6 +15,7 @@ export default function Deck({
   onNewCard,
   onEditCard,
   onDeleteCard,
+  dialog,
 }) {
   const [name, setName] = useState(deck.name)
 
@@ -41,7 +42,7 @@ export default function Deck({
         <button onClick={onStudy} disabled={deck.cards.length === 0}>Study</button>
         <button onClick={onPractice} disabled={deck.cards.length === 0}>Practice</button>
         <button onClick={onNewCard}>New card</button>
-        {onDelete && <button onClick={onDelete}>Delete</button>}
+        <button onClick={onDelete}>Delete</button>
       </div>
       <ul className="card-grid">
         {deck.cards.map((card) => {
@@ -62,6 +63,7 @@ export default function Deck({
           )
         })}
       </ul>
+      {dialog}
     </main>
   )
 }

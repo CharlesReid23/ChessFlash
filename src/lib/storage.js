@@ -21,9 +21,8 @@ export function readDecks() {
     (deck) =>
       typeof deck?.id === 'string' && typeof deck.name === 'string' && Array.isArray(deck.cards),
   )
-  if (decks?.some((deck) => deck.id === TEST_DECK)) return decks
-  const testDeck = { id: TEST_DECK, name: 'test-deck', cards: readList(OLD_KEY) ?? [] }
-  return [testDeck, ...(decks ?? [])]
+  if (decks) return decks
+  return [{ id: TEST_DECK, name: 'test-deck', cards: readList(OLD_KEY) ?? [] }] // first visit
 }
 
 // Throws if the browser refuses to store them

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import ConfirmDialog from './components/ConfirmDialog'
 import CreateCard from './components/CreateCard'
 import Flashcard from './components/Flashcard'
 import sampleDeck from './data/sample-deck.json'
@@ -43,13 +44,15 @@ export default function App() {
   // cards are due, and `graded` is there because only the first result of a card counts.
   const [session, setSession] = useState(null)
 
+  const [confirming, setConfirming] = useState(null) // { name, onYes } before deleting it
+
   // `cards` are all the cards to show, `ownCards` the saved ones that can be changed
   const decks = useMemo(
     () =>
       savedDecks.map((deck) => {
         const ownCards = deck.cards.filter(isPlayable)
         const builtIn = deck.id === TEST_DECK
-        return { ...deck, builtIn, ownCards, cards: builtIn ? [...builtInCards, ...ownCards] : ownCards }
+        return { ...deck, ownCards, cards: builtIn ? [...builtInCards, ...ownCards] : ownCards }
       }),
     [savedDecks],
   )
@@ -83,6 +86,13 @@ export default function App() {
       window.removeEventListener('focus', update)
       window.removeEventListener('popstate', update)
     }
+  }, [])
+
+  // Don't keep asking after going to another page
+  useEffect(() => {
+    const cancel = () => setConfirming(null)
+    window.addEventListener('popstate', cancel)
+    return () => window.removeEventListener('popstate', cancel)
   }, [])
 
   // Throws if the browser refuses to store the decks
@@ -138,11 +148,10 @@ export default function App() {
     if (trySave(() => saveDecks([...savedDecks, { id, name, cards: [] }]))) navigate(paths.deck(id))
   }
 
-  function deleteDeck() {
-    if (!window.confirm(`Delete ${deck.name}?`)) return
+  function deleteDeck(deck) {
     trySave(() => {
       saveDecks(savedDecks.filter((saved) => saved.id !== deck.id))
-      navigate(paths.home(), { replace: true })
+      if (route.name !== 'home') navigate(paths.home(), { replace: true })
       forgetCards(deck.cards)
     })
   }
@@ -156,7 +165,6 @@ export default function App() {
   }
 
   function deleteCard(card) {
-    if (!window.confirm('Delete this card?')) return
     trySave(() => {
       saveDeck(({ cards }) => ({ cards: cards.filter((old) => old !== card) }))
       if (route.name === 'study') {
@@ -196,6 +204,23 @@ export default function App() {
     })
   }
 
+  // Ask first, and then delete it
+  const askDeleteDeck = (deck) =>
+    setConfirming({ name: deck.name, onYes: () => deleteDeck(deck) })
+  const askDeleteCard = (card) =>
+    setConfirming({ name: 'this card', onYes: () => deleteCard(card) })
+
+  const dialog = confirming && (
+    <ConfirmDialog
+      name={confirming.name}
+      onNo={() => setConfirming(null)}
+      onYes={() => {
+        setConfirming(null)
+        confirming.onYes()
+      }}
+    />
+  )
+
   if (!deck) {
     return (
       <Home
@@ -206,6 +231,8 @@ export default function App() {
         onCreate={createDeck}
         onExport={(deck) => downloadDeck(deck, progress)}
         onImport={importDeck}
+        onDelete={askDeleteDeck}
+        dialog={dialog}
       />
     )
   }
@@ -237,10 +264,11 @@ export default function App() {
         onStudy={() => navigate(paths.study(deck.id))}
         onPractice={practice}
         onRename={(name) => trySave(() => saveDeck(() => ({ name })))}
-        onDelete={deck.builtIn ? undefined : deleteDeck}
+        onDelete={() => askDeleteDeck(deck)}
         onNewCard={makeCard}
         onEditCard={editCard}
-        onDeleteCard={deleteCard}
+        onDeleteCard={askDeleteCard}
+        dialog={dialog}
       />
     )
   }
@@ -268,7 +296,8 @@ export default function App() {
       onHome={goHome}
       onNew={makeCard}
       onEdit={isOwn ? () => editCard(card) : undefined}
-      onDelete={isOwn ? () => deleteCard(card) : undefined}
+      onDelete={isOwn ? () => askDeleteCard(card) : undefined}
+      dialog={dialog}
     />
   )
 }

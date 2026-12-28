@@ -1,0 +1,35 @@
+.confirm.page {
+  box-sizing: border-box;
+  width: min(360px, 100vw - 32px);
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+.confirm::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.confirm p {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+.confirm-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.confirm .confirm-buttons button {
+  border-color: #222;
+  background: #222;
+  color: #fff;
+}
+.confirm .confirm-buttons button.yes {
+  border-color: #c33;
+  background: #c33;
+}
+.confirm .confirm-buttons button.no:hover {
+  background: #444;
+}
+.confirm .confirm-buttons button.yes:hover {
+  background: #a22;
+}
