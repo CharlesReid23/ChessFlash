@@ -9,6 +9,7 @@ export default function Deck({
   deck,
   onHome,
   onStudy,
+  onPractice,
   onRename,
   onDelete,
   onNewCard,
@@ -38,6 +39,7 @@ export default function Deck({
           onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
         />
         <button onClick={onStudy} disabled={deck.cards.length === 0}>Study</button>
+        <button onClick={onPractice} disabled={deck.cards.length === 0}>Practice</button>
         <button onClick={onNewCard}>New card</button>
         {onDelete && <button onClick={onDelete}>Delete</button>}
       </div>

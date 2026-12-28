@@ -26,7 +26,7 @@ Then open the address it prints, usually <http://localhost:5173>.
 
 ## Decks
 
-The home page lists your decks. **Study** goes through a deck's cards, and **Edit** shows all of them, where you can rename the deck and add, change or remove cards. To make a deck, type a name (spaces are fine) and press **Create**.
+The home page lists your decks. **Study** shows the cards that are due, **Practice** goes through every card without affecting when they are due, and **Edit** shows all of them, where you can rename the deck and add, change or remove cards. To make a deck, type a name (spaces are fine) and press **Create**.
 
 `test-deck` contains the built-in cards. These can't be changed in the app, but you can add your own cards to it.
 
@@ -42,6 +42,16 @@ Use the buttons under the move list, or scroll over the board, to look back thro
 | ‹ / › | Back / forward one move (scroll down / up) |
 | » | Go to the latest move |
 
+## Spaced repetition
+
+ChessFlash decides when to show each card again with [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), the algorithm Anki uses. Cards you find hard come back often, and cards you know well come back after weeks or months.
+
+- Finishing a card without a mistake counts as Good. Any wrong move counts as Again, and the card comes back in the same session. Only your first try counts.
+- Each deck adds up to 20 new cards a day. A new card is shown twice on the first day.
+- A new day starts at 4 am.
+
+Editing a card keeps its progress, and deleting it removes the progress. To change the settings, see `src/lib/schedule.js`.
+
 ## Making your own cards
 
 1. Press **New card** on a deck's page, or **New** while studying it.
@@ -50,7 +60,7 @@ Use the buttons under the move list, or scroll over the board, to look back thro
 4. Play the line on the board, alternating between your answers and the opponent's responses. The line has to end on one of your answers.
 5. Press **Save**.
 
-Your decks are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. Use **Edit** or **Delete** below a card to change or remove it. Changing the position clears the recorded line.
+Your decks and progress are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. Use **Edit** or **Delete** below a card to change or remove it. Changing the position clears the recorded line.
 
 ## Card format
 
@@ -88,6 +98,7 @@ src/
   pages/
     Home.jsx           The list of decks
     Deck.jsx           The cards in a deck
+    Done.jsx           Shown when no more cards are due
   components/
     Flashcard.jsx      Studying a card
     CreateCard.jsx     Making or editing a card
@@ -97,7 +108,8 @@ src/
   lib/
     card.js            Turns a card into a position and a line of moves
     position.js        Reads, checks and edits FEN and PGN positions
-    storage.js         Saves the user's decks in the browser
+    schedule.js        Decides which cards are due, with FSRS
+    storage.js         Saves the user's decks and progress in the browser
     useWheelStep.js    Steps through moves with the scroll wheel
   data/
     sample-deck.json   The built-in cards in test-deck
@@ -108,6 +120,7 @@ src/
 - [React](https://react.dev/) and [Vite](https://vite.dev/)
 - [chessground](https://github.com/lichess-org/chessground), the Lichess board
 - [chess.js](https://github.com/jhlywa/chess.js) for the rules of chess
+- [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) for the spaced repetition
 
 ## License
 

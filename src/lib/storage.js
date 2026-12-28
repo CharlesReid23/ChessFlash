@@ -2,6 +2,8 @@
 const KEY = 'chessflash.decks'
 const OLD_KEY = 'chessflash.cards' // a single list of cards, from before there were decks
 
+const PROGRESS_KEY = 'chessflash.progress' // how well the user knows each card, by card id
+
 // The deck that also has the built-in cards. Only the user's own cards are stored.
 export const TEST_DECK = 'test-deck'
 
@@ -26,4 +28,23 @@ export function readDecks() {
 // Throws if the browser refuses to store them
 export function writeDecks(decks) {
   localStorage.setItem(KEY, JSON.stringify(decks))
+}
+
+// See schedule.js for what is in it
+export function readProgress() {
+  try {
+    const progress = JSON.parse(localStorage.getItem(PROGRESS_KEY)) ?? {}
+    return Object.fromEntries(
+      Object.entries(progress).filter(
+        ([, entry]) => entry?.schedule?.due && entry.reviews?.length > 0,
+      ),
+    )
+  } catch {
+    return {}
+  }
+}
+
+// Throws if the browser refuses to store it
+export function writeProgress(progress) {
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress))
 }

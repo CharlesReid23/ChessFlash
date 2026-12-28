@@ -33,14 +33,18 @@
   height: 34px; /* level with the buttons */
   padding-block: 0;
 }
+.page-row.done {
+  justify-content: center;
+}
 .deck-list li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
 .deck-name {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -48,6 +52,10 @@
   margin-right: 8px;
   color: #666;
   white-space: nowrap;
+}
+.deck-buttons {
+  display: flex;
+  gap: 8px;
 }
 .card-grid {
   --board-size: 200px; /* a multiple of 8, like the large board */

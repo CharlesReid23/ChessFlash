@@ -15,8 +15,10 @@ function shiftView(viewed, delta, moveCount) {
   return next >= moveCount ? null : next // also null when there are no moves yet
 }
 
+// `onResult` gets false after a wrong move, and true after finishing the card. When both
+// happen, or the user does the card again, it is called more than once.
 // `onEdit` and `onDelete` are only there for the user's own cards
-export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelete }) {
+export default function Flashcard({ card, onResult, onNext, onHome, onNew, onEdit, onDelete }) {
   const [played, setPlayed] = useState(0) // how many moves of the line are on the board
   const [wrongMove, setWrongMove] = useState(null) // the last rejected move
   const [takingBack, setTakingBack] = useState(false) // that move is still on the board
@@ -78,6 +80,7 @@ export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelet
 
     if (from === expected.from && to === expected.to) {
       setPlayed(played + 1)
+      if (played + 1 === line.length) onResult?.(true)
       setWrongMove(null)
       setRevealed(false)
       return
@@ -88,6 +91,7 @@ export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelet
     setTries([...tries, attempt.san])
     setWrongMove(attempt)
     setTakingBack(true)
+    onResult?.(false)
   }
 
   function restart() {
