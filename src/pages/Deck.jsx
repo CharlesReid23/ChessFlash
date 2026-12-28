@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Board from '../components/Board'
+import IconButton from '../components/IconButton'
 import { loadCard } from '../lib/card'
 import '../components/Flashcard.css'
 import './pages.css'
@@ -42,7 +43,7 @@ export default function Deck({
         <button onClick={onStudy} disabled={deck.cards.length === 0}>Study</button>
         <button onClick={onPractice} disabled={deck.cards.length === 0}>Practice</button>
         <button onClick={onNewCard}>New card</button>
-        <button onClick={onDelete}>Delete</button>
+        <IconButton icon="trash" title="Delete" onClick={onDelete} />
       </div>
       <ul className="card-grid">
         {deck.cards.map((card) => {
@@ -55,8 +56,8 @@ export default function Deck({
               <p>{card.prompt}</p>
               {deck.ownCards.includes(card) && (
                 <div className="thumbnail-buttons">
-                  <button onClick={() => onEditCard(card)}>Edit</button>
-                  <button onClick={() => onDeleteCard(card)}>Delete</button>
+                  <IconButton icon="pencil" title="Edit" onClick={() => onEditCard(card)} />
+                  <IconButton icon="trash" title="Delete" onClick={() => onDeleteCard(card)} />
                 </div>
               )}
             </li>

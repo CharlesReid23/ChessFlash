@@ -60,7 +60,7 @@ Editing a card keeps its progress, and deleting it removes the progress. To chan
 4. Play the line on the board, alternating between your answers and the opponent's responses. The line has to end on one of your answers.
 5. Press **Save**.
 
-Your decks and progress are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. To back up a deck or move it to another device, press the floppy disk next to it to save it with its progress as a file, and load that file with **Import**. An imported deck is always added as a new one. Use **Edit** or **Delete** below a card to change or remove it. Changing the position clears the recorded line.
+Your decks and progress are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. To back up a deck or move it to another device, press the floppy disk next to it to save it with its progress as a file, and load that file with **Import**. An imported deck is always added as a new one. Use the pencil or the trash can below a card to change or remove it. Changing the position clears the recorded line.
 
 ## Card format
 
@@ -101,6 +101,7 @@ src/
     Done.jsx           Shown when no more cards are due
   components/
     ConfirmDialog.jsx  Asks before deleting something
+    IconButton.jsx     A button with a picture instead of a word
     TopBar.jsx         The bar at the top of every page
     Flashcard.jsx      Studying a card
     CreateCard.jsx     Making or editing a card

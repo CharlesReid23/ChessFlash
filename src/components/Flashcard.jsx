@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import Board from './Board'
+import IconButton from './IconButton'
 import MoveList from './MoveList'
 import { loadCard } from '../lib/card'
 import { useWheelStep } from '../lib/useWheelStep'
@@ -207,8 +208,8 @@ export default function Flashcard({ card, onResult, onNext, onHome, onNew, onEdi
         <div className="card-tools">
           <button onClick={onHome}>Home</button>
           <button onClick={onNew}>New</button>
-          {onEdit && <button onClick={onEdit}>Edit</button>}
-          {onDelete && <button onClick={onDelete}>Delete</button>}
+          {onEdit && <IconButton icon="pencil" title="Edit" onClick={onEdit} />}
+          {onDelete && <IconButton icon="trash" title="Delete" onClick={onDelete} />}
         </div>
       </div>
       {dialog}
