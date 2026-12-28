@@ -63,6 +63,13 @@ export default function Deck({
             </li>
           )
         })}
+        <li>
+          <button className="add-card" title="New card" aria-label="New card" onClick={onNewCard}>
+            <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M24 6v36 M6 24h36" />
+            </svg>
+          </button>
+        </li>
       </ul>
       {dialog}
     </main>

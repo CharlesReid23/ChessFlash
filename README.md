@@ -54,7 +54,7 @@ Editing a card keeps its progress, and deleting it removes the progress. To chan
 
 ## Making your own cards
 
-1. Press **New card** on a deck's page, or **New** while studying it.
+1. Press **New card** or the **+** square on a deck's page, or **New** while studying it.
 2. Set up the position. Paste a FEN or a PGN, or place the pieces by hand. With a PGN, use **‹ ›** to pick the move the card starts from. Without one, you can press **Set** next to **Last move** and move a piece back to where it came from. That move is then played when the card opens.
 3. Add a prompt if you want one, then press **Next**.
 4. Play the line on the board, alternating between your answers and the opponent's responses. The line has to end on one of your answers.
