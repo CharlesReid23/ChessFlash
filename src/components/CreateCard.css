@@ -1,6 +1,6 @@
 /* Board and tools side by side, with the FEN and PGN boxes below across both */
 .flashcard.setup {
-  --other-height: 188px; /* the FEN and PGN boxes are taller */
+  --other-height: 212px; /* the FEN and PGN boxes are taller */
   display: grid;
   grid-template-columns: var(--board-size) 240px;
 }

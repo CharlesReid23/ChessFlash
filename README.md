@@ -26,7 +26,7 @@ Then open the address it prints, usually <http://localhost:5173>.
 
 ## Decks
 
-The home page lists your decks. **Study** shows the cards that are due, **Practice** goes through every card without affecting when they are due, and the pencil shows all of them, where you can rename the deck and add, change or remove cards. Click a card's board there to practice it, and press **Deck** to go back. The trash can deletes the deck and its progress. To make a deck, type a name (spaces are fine) and press **Create**.
+The home page lists your decks. **Study** shows the cards that are due, **Practice** goes through every card without affecting when they are due, and the pencil shows all of them, where you can rename the deck and add, change or remove cards. Click a card's board there to practice it, and press **Deck** to go back. The links below every large board open its position on the Lichess or Chess.com analysis board. The trash can deletes the deck and its progress. To make a deck, type a name (spaces are fine) and press **Create**.
 
 `test-deck` contains the built-in cards. These can't be changed in the app, but you can add your own cards to it.
 
@@ -100,6 +100,7 @@ src/
     Deck.jsx           The cards in a deck
     Done.jsx           Shown when no more cards are due
   components/
+    AnalysisLinks.jsx  The links below every large board
     ConfirmDialog.jsx  Asks before deleting something
     IconButton.jsx     A button with a picture instead of a word
     TopBar.jsx         The bar at the top of every page
@@ -109,6 +110,7 @@ src/
     BoardEditor.jsx    A board where pieces can be placed freely
     MoveList.jsx       The list of moves
   lib/
+    analysis.js        Links to the Lichess and Chess.com analysis boards
     card.js            Turns a card into a position and a line of moves
     position.js        Reads, checks and edits FEN and PGN positions
     deckFile.js        Saves a deck to a file, and reads it back

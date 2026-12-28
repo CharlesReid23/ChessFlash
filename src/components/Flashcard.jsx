@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
+import AnalysisLinks from './AnalysisLinks'
 import Board from './Board'
 import IconButton from './IconButton'
 import MoveList from './MoveList'
@@ -178,6 +179,12 @@ export default function Flashcard({
             {(wrongMove || finished) && <button onClick={onNext}>Next</button>}
           </div>
         </div>
+
+        <AnalysisLinks
+          fen={positionFen}
+          moves={moves.slice(0, position)}
+          orientation={orientation}
+        />
       </div>
 
       <div>

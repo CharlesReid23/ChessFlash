@@ -37,8 +37,8 @@ export function parsePosition(text) {
   return { fen: game.fen(), moves }
 }
 
-// What is wrong with a position, or '' if a card can start from it
-export function positionError(fen) {
+// What makes a position illegal, or ''
+export function illegalPosition(fen) {
   let game
   try {
     game = new Chess(fen)
@@ -54,8 +54,12 @@ export function positionError(fen) {
   if (game.isAttacked(otherKing, turn)) {
     return `${other === 'w' ? 'White' : 'Black'} is in check`
   }
-  if (game.moves().length === 0) return 'no legal moves'
   return ''
+}
+
+// What is wrong with a position, or '' if a card can start from it
+export function positionError(fen) {
+  return illegalPosition(fen) || (new Chess(fen).moves().length === 0 ? 'no legal moves' : '')
 }
 
 // The castling rights that the pieces allow, e.g. 'KQ'

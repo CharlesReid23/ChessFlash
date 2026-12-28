@@ -1,0 +1,12 @@
+.analysis-links {
+  margin: 8px 0 0;
+  padding-left: 12px; /* level with the text in the boxes */
+  color: #666;
+  font-family: sans-serif;
+  font-size: 13px;
+  line-height: 16px;
+}
+.analysis-links a[href] {
+  color: #1a5fb4; /* also after visiting it */
+  text-decoration: underline;
+}

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Chess } from 'chess.js'
+import AnalysisLinks from './AnalysisLinks'
 import Board from './Board'
 import BoardEditor from './BoardEditor'
 import MoveList from './MoveList'
@@ -232,6 +233,11 @@ export default function CreateCard({ card, onSave, onCancel }) {
             />
           </div>
           {info}
+          <AnalysisLinks
+            fen={lineFen}
+            moves={played}
+            orientation={turn === 'w' ? 'white' : 'black'}
+          />
         </div>
         <div>
           <MoveList
@@ -269,7 +275,10 @@ export default function CreateCard({ card, onSave, onCancel }) {
     >
       {({ board, palette, eraser }) => (
         <div className="flashcard setup">
-          <div ref={boardRef} className="board-frame">{board}</div>
+          <div>
+            <div ref={boardRef} className="board-frame">{board}</div>
+            <AnalysisLinks fen={startFen} moves={history} orientation="white" />
+          </div>
           <div className="position-text">
             <label htmlFor="fen">FEN</label>
             <input
