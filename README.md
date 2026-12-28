@@ -32,7 +32,7 @@ The home page lists your decks. **Study** goes through a deck's cards, and **Edi
 
 ## Studying
 
-Play the move you think is right. If it is, the opponent replies and you carry on until the line is finished. If it isn't, the piece goes back, the move is marked in red, and you can try again or press **Answer** to see the move.
+Play the move you think is right. If it is, a green ✓ appears on the square, the opponent replies and you carry on until the line is finished. If it isn't, a red ✗ appears, the piece goes back after a moment, the move is marked in red, and you can try again or press **Answer** to see the move.
 
 Use the buttons under the move list, or scroll over the board, to look back through the moves:
 
@@ -47,7 +47,7 @@ Use the buttons under the move list, or scroll over the board, to look back thro
 1. Press **New card** on a deck's page, or **New** while studying it.
 2. Set up the position. Paste a FEN or a PGN, or place the pieces by hand. With a PGN, use **‹ ›** to pick the move the card starts from. Without one, you can press **Set** next to **Last move** and move a piece back to where it came from. That move is then played when the card opens.
 3. Add a prompt if you want one, then press **Next**.
-4. Play the line on the board, alternating between your answers and the opponent's responses.
+4. Play the line on the board, alternating between your answers and the opponent's responses. The line has to end on one of your answers.
 5. Press **Save**.
 
 Your decks are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. Use **Edit** or **Delete** below a card to change or remove it. Changing the position clears the recorded line.
@@ -74,7 +74,7 @@ The built-in cards are in [`src/data/sample-deck.json`](src/data/sample-deck.jso
 | `lastMove` | For `fen` cards: the squares of the move that led to the position, such as `["f8", "c5"]`. It is played when the card opens, like the last move of a `pgn`. Can be left out. |
 | `prompt` | The text shown with the card |
 | `answer` | The moves the user has to find, in order, in standard notation (SAN) |
-| `responses` | The opponent's replies. The first is played after the first answer, and so on. Can be left out. |
+| `responses` | The opponent's replies. The first is played after the first answer, and so on. A card ends on an answer, so there is one fewer than in `answer`, and a response after the last answer is ignored. Can be left out if there is only one answer. |
 
 With neither `pgn` nor `fen`, the card starts from the normal starting position. The side to move is the side you play.
 

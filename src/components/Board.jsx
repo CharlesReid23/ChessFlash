@@ -17,11 +17,29 @@ function getLegalMoves(chess) {
   return dests
 }
 
+// A round ✓ or ✗ on the top right corner of a square, like in Lichess puzzles
+function markShape({ square, correct }, orientation) {
+  // At the edge of the board, keep it inside so it isn't cut off
+  const [rightFile, topRank] = orientation === 'white' ? 'h8' : 'a1'
+  const x = square[0] === rightFile ? 78 : 95 // in percent of the square
+  const y = square[1] === topRank ? 22 : 5
+  const symbol = correct ? 'M-9 1 L-3 7 L9 -6' : 'M-7 -7 L7 7 M7 -7 L-7 7'
+  return {
+    orig: square,
+    customSvg: {
+      html: `<g class="move-mark ${correct ? 'correct' : 'wrong'}" transform="translate(${x} ${y})">
+        <circle r="20" /><path d="${symbol}" />
+      </g>`,
+    },
+  }
+}
+
 export default function Board({
   fen,
   orientation = 'white',
   lastMove,
   wrongMove, // a rejected move, whose squares are marked red
+  mark, // { square, correct }: a square to show a ✓ or ✗ on
   onMove,
   interactive = true,
   arrows = [],
@@ -61,10 +79,12 @@ export default function Board({
           after: (from, to) => onMove(from, to),
         },
       },
-      drawable: { autoShapes: arrows },
+      drawable: {
+        autoShapes: mark ? [...arrows, markShape(mark, orientation)] : arrows,
+      },
     })
     groundRef.current.set({ animation: { enabled: true } })
-  }, [fen, orientation, lastMove, wrongMove, onMove, interactive, arrows])
+  }, [fen, orientation, lastMove, wrongMove, mark, onMove, interactive, arrows])
 
   return <div ref={elementRef} className="board" />
 }

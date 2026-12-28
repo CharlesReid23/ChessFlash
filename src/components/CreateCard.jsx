@@ -176,6 +176,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
   }
 
   const lineOver = recording && new Chess(lineFen).moves().length === 0
+  const endsOnAnswer = line.length % 2 === 1 // a card can't end on a response
   let status = ''
   if (origins) status = origins.size > 0 ? 'Take back last move' : 'No move possible'
   else if (!recording) status = defaultPrompt(turn)
@@ -183,7 +184,8 @@ export default function CreateCard({ card, onSave, onCancel }) {
   else if (!lineOver) {
     status = `${line.length % 2 === 0 ? 'Answer' : 'Response'} ${Math.floor(line.length / 2) + 1}`
   }
-  const error = recording ? saveError : setupError
+  const lineError = lineOver && !endsOnAnswer ? 'must end on an answer' : ''
+  const error = recording ? lineError || saveError : setupError
 
   const promptBox = (
     <textarea
@@ -205,7 +207,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
       {recording ? (
         <div className="card-buttons">
           <button onClick={() => { setRecording(false); setPromotion(null) }}>Back</button>
-          <button onClick={save} disabled={line.length === 0 || promotion !== null}>Save</button>
+          <button onClick={save} disabled={!endsOnAnswer || promotion !== null}>Save</button>
         </div>
       ) : (
         <div className="card-buttons">

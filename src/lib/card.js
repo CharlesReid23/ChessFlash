@@ -33,11 +33,12 @@ export function loadCard(card) {
   }
 
   // Combine answers and responses into one line: answer, response, answer, ...
+  // It always ends on an answer, so a response after the last one is left out.
   const line = []
   card.answer.forEach((san, i) => {
     line.push(game.move(san))
     const response = card.responses?.[i]
-    if (response) line.push(game.move(response))
+    if (response && i < card.answer.length - 1) line.push(game.move(response))
   })
 
   // The move number in a FEN is often made up, so don't show it

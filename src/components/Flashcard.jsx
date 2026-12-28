@@ -7,6 +7,7 @@ import { useWheelStep } from '../lib/useWheelStep'
 import './Flashcard.css'
 
 const REPLY_DELAY = 600 // ms before the opponent's move is played
+const WRONG_DELAY = 400 // ms before a wrong move is taken back
 
 // Move the viewed position by `delta` moves. null means the latest position.
 function shiftView(viewed, delta, moveCount) {
@@ -18,6 +19,7 @@ function shiftView(viewed, delta, moveCount) {
 export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelete }) {
   const [played, setPlayed] = useState(0) // how many moves of the line are on the board
   const [wrongMove, setWrongMove] = useState(null) // the last rejected move
+  const [takingBack, setTakingBack] = useState(false) // that move is still on the board
   const [revealed, setRevealed] = useState(false)
   const [tries, setTries] = useState([])
   const frameRef = useRef(null) // the element around the board
@@ -37,13 +39,14 @@ export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelet
   const live = viewed === null
   const position = live ? moves.length : viewed
   const current = moves[position - 1]
-  const fen = live && inIntro ? introFen : (current?.after ?? moves[0]?.before ?? startFen)
+  const positionFen = live && inIntro ? introFen : (current?.after ?? moves[0]?.before ?? startFen)
+  const fen = live && takingBack ? wrongMove.after : positionFen
   const shownMove = current ? [current.from, current.to] : inIntro ? null : lastMove
 
   // Even positions in the line are the user's moves, odd ones are responses
   const finished = played === line.length
   const replying = !finished && played % 2 === 1
-  const expected = !finished && !replying && !inIntro ? line[played] : null
+  const expected = !finished && !replying && !inIntro && !takingBack ? line[played] : null
   const step = Math.floor(played / 2) + 1
 
   useEffect(() => {
@@ -57,6 +60,12 @@ export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelet
     const timer = setTimeout(() => setPlayed(played + 1), REPLY_DELAY)
     return () => clearTimeout(timer)
   }, [replying, played])
+
+  useEffect(() => {
+    if (!takingBack) return
+    const timer = setTimeout(() => setTakingBack(false), WRONG_DELAY)
+    return () => clearTimeout(timer)
+  }, [takingBack])
 
   // Scroll over the board to step through the moves: up is forward, down is back
   const moveCount = moves.length
@@ -74,15 +83,17 @@ export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelet
       return
     }
 
-    // Leave `played` alone, so the board goes back to the same position
+    // Leave `played` alone, so the board goes back to the same position after a moment
     const attempt = new Chess(fen).move({ from, to, promotion: 'q' })
     setTries([...tries, attempt.san])
     setWrongMove(attempt)
+    setTakingBack(true)
   }
 
   function restart() {
     setPlayed(0)
     setWrongMove(null)
+    setTakingBack(false)
     setRevealed(false)
     setTries([])
     setViewed(null)
@@ -98,6 +109,12 @@ export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelet
       ? [{ orig: expected.from, dest: expected.to, brush: 'green' }]
       : []
 
+  // The ✓ or ✗ on the board. The ✓ goes away when the opponent replies, so it stays
+  // after the last move.
+  let mark = null
+  if (live && takingBack) mark = { square: wrongMove.to, correct: false }
+  else if (live && played % 2 === 1) mark = { square: latest.to, correct: true }
+
   // Feedback shown in the status box
   let message = ''
   let messageClass = ''
@@ -109,8 +126,8 @@ export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelet
   } else if (replying) {
     message = `✓ ${latest.san}`
     messageClass = 'correct'
-  } else if (revealed) {
-    message = `Answer: ${expected.san}`
+  } else if (revealed && !takingBack) {
+    message = `Answer: ${line[played].san}`
   } else if (wrongMove) {
     message = `✗ ${wrongMove.san}`
     messageClass = 'wrong'
@@ -124,6 +141,7 @@ export default function Flashcard({ card, onNext, onHome, onNew, onEdit, onDelet
             fen={fen}
             lastMove={shownMove}
             wrongMove={live ? wrongMove : null}
+            mark={mark}
             orientation={orientation}
             interactive={live && expected !== null}
             arrows={arrows}
