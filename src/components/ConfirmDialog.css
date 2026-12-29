@@ -23,13 +23,13 @@
   background: #222;
   color: #fff;
 }
-.confirm .confirm-buttons button.yes {
+.confirm .confirm-buttons button.danger {
   border-color: #c33;
   background: #c33;
 }
-.confirm .confirm-buttons button.no:hover {
+.confirm .confirm-buttons button:hover {
   background: #444;
 }
-.confirm .confirm-buttons button.yes:hover {
+.confirm .confirm-buttons button.danger:hover {
   background: #a22;
 }

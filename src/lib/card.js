@@ -46,3 +46,14 @@ export function loadCard(card) {
 
   return { startFen, orientation, history, line, numbered, introFen, lastMove }
 }
+
+// Two cards are the same if they have the same position and the same moves. The prompt, and
+// how the position was reached, don't matter.
+export function isSameCard(a, b) {
+  const [one, other] = [a, b].map((card) => {
+    const { startFen, line } = loadCard(card)
+    const position = startFen.split(' ').slice(0, 4) // without the move numbers
+    return [...position, ...line.map((move) => move.lan)].join(' ')
+  })
+  return one === other
+}

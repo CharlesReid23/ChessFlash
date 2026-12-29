@@ -213,7 +213,9 @@ export default function App() {
 
   const dialog = confirming && (
     <ConfirmDialog
-      name={confirming.name}
+      question={`Are you sure you want to delete ${confirming.name}?`}
+      yes="Yes, delete"
+      danger
       onNo={() => setConfirming(null)}
       onYes={() => {
         setConfirming(null)
@@ -253,6 +255,7 @@ export default function App() {
       <CreateCard
         key={edited ? edited.id : 'new'}
         card={edited || undefined}
+        others={deck.cards.filter((card) => card !== edited)}
         onSave={(card) => saveCard(card, edited)}
         onCancel={() => goBack(paths.deck(deck.id))}
       />

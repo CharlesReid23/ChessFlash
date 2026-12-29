@@ -35,6 +35,7 @@ export default function Flashcard({
   const [played, setPlayed] = useState(0) // how many moves of the line are on the board
   const [wrongMove, setWrongMove] = useState(null) // the last rejected move
   const [takingBack, setTakingBack] = useState(false) // that move is still on the board
+  const [hinted, setHinted] = useState(false) // the piece to move is circled
   const [revealed, setRevealed] = useState(false)
   const [tries, setTries] = useState([])
   const frameRef = useRef(null) // the element around the board
@@ -97,6 +98,7 @@ export default function Flashcard({
       setPlayed(played + 1)
       if (played + 1 === line.length) onResult?.(true)
       setWrongMove(null)
+      setHinted(false)
       setRevealed(false)
       return
     }
@@ -113,6 +115,7 @@ export default function Flashcard({
     setPlayed(0)
     setWrongMove(null)
     setTakingBack(false)
+    setHinted(false)
     setRevealed(false)
     setTries([])
     setViewed(null)
@@ -123,10 +126,13 @@ export default function Flashcard({
     setViewed(shiftView(viewed, delta, moveCount))
   }
 
-  const arrows =
-    live && revealed && expected
-      ? [{ orig: expected.from, dest: expected.to, brush: 'green' }]
-      : []
+  // The answer is an arrow, and a hint only a circle around the piece
+  const arrows = []
+  if (live && expected && revealed) {
+    arrows.push({ orig: expected.from, dest: expected.to, brush: 'green' })
+  } else if (live && expected && hinted) {
+    arrows.push({ orig: expected.from, brush: 'green' })
+  }
 
   // The ✓ or ✗ on the board. The ✓ goes away when the opponent replies, so it stays
   // after the last move.
@@ -176,7 +182,10 @@ export default function Flashcard({
 
           <div className="card-buttons">
             {wrongMove && !revealed && (
-              <button onClick={() => setRevealed(true)}>Answer</button>
+              <>
+                <button onClick={() => setHinted(true)} disabled={hinted}>Hint</button>
+                <button onClick={() => setRevealed(true)}>Answer</button>
+              </>
             )}
             {finished && <button onClick={restart}>Again</button>}
             {(wrongMove || finished) && <button onClick={onNext}>Next</button>}

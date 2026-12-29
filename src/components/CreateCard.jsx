@@ -3,9 +3,10 @@ import { Chess } from 'chess.js'
 import AnalysisLinks from './AnalysisLinks'
 import Board from './Board'
 import BoardEditor from './BoardEditor'
+import ConfirmDialog from './ConfirmDialog'
 import IconButton from './IconButton'
 import MoveList from './MoveList'
-import { loadCard } from '../lib/card'
+import { isSameCard, loadCard } from '../lib/card'
 import {
   EMPTY_FEN,
   START_FEN,
@@ -43,8 +44,8 @@ function initialValues(card) {
 }
 
 // Make a card in two stages: set up the position, then play the answer on the board.
-// With `card`, change that card instead.
-export default function CreateCard({ card, onSave, onCancel }) {
+// With `card`, change that card instead. `others` are the other cards in the deck.
+export default function CreateCard({ card, others, onSave, onCancel }) {
   const [initial] = useState(() => initialValues(card))
   const [recording, setRecording] = useState(false)
   const [prompt, setPrompt] = useState(initial.prompt)
@@ -66,6 +67,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
   const [line, setLine] = useState(initial.line)
   const [promotion, setPromotion] = useState(null) // a pawn move waiting for its piece
   const [saveError, setSaveError] = useState('')
+  const [duplicate, setDuplicate] = useState(null) // a card to save only if the user is sure
   const [viewed, setViewed] = useState(null) // moves shown after clicking one, null = all
 
   // Setting up starts from White's side, and recording from the side the card will have
@@ -174,15 +176,24 @@ export default function CreateCard({ card, onSave, onCancel }) {
 
   function save() {
     const sans = line.map((move) => move.san)
+    const next = {
+      id: card?.id ?? `own-${Date.now()}`,
+      ...(history.length > 0 ? { pgn: movesToPgn(history) } : { fen: startFen }),
+      ...(fenLastMove && { lastMove: fenLastMove }),
+      prompt: prompt.trim() || defaultPrompt(turn),
+      answer: sans.filter((_, i) => i % 2 === 0),
+      responses: sans.filter((_, i) => i % 2 === 1),
+    }
+    // No need to ask again when only the prompt of a saved card changes
+    const unchanged = card && isSameCard(card, next)
+    if (!unchanged && others.some((other) => isSameCard(other, next))) setDuplicate(next)
+    else store(next)
+  }
+
+  function store(next) {
+    setDuplicate(null)
     try {
-      onSave({
-        id: card?.id ?? `own-${Date.now()}`,
-        ...(history.length > 0 ? { pgn: movesToPgn(history) } : { fen: startFen }),
-        ...(fenLastMove && { lastMove: fenLastMove }),
-        prompt: prompt.trim() || defaultPrompt(turn),
-        answer: sans.filter((_, i) => i % 2 === 0),
-        responses: sans.filter((_, i) => i % 2 === 1),
-      })
+      onSave(next)
     } catch {
       setSaveError('Not saved')
     }
@@ -279,6 +290,14 @@ export default function CreateCard({ card, onSave, onCancel }) {
             </div>
           )}
         </div>
+        {duplicate && (
+          <ConfirmDialog
+            question="This card is already in the deck. Save it anyway?"
+            yes="Yes, save"
+            onNo={() => setDuplicate(null)}
+            onYes={() => store(duplicate)}
+          />
+        )}
       </div>
     )
   }

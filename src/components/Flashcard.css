@@ -77,6 +77,9 @@ cg-board square.wrong-move {
   width: 114px;
   padding: 0;
 }
+.flashcard .card-buttons:has(button:nth-child(3)) button {
+  width: 74px; /* three in the same space */
+}
 @container (max-width: 479px) {
   /* not enough space next to each other under a small board */
   .card-info {

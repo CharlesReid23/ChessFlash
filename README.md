@@ -35,7 +35,7 @@ The home page lists your decks. **Study** shows the cards that are due, **Practi
 
 ## Studying
 
-Play the move you think is right. If it is, a green ✓ appears on the square, the opponent replies and you carry on until the line is finished. If it isn't, a red ✗ appears, the piece goes back after a moment, the move is marked in red, and you can try again or press **Answer** to see the move.
+Play the move you think is right. If it is, a green ✓ appears on the square, the opponent replies and you carry on until the line is finished. If it isn't, a red ✗ appears, the piece goes back after a moment, the move is marked in red, and you can try again. Press **Hint** to circle the piece to move, or **Answer** to see the move.
 
 Click a move in the list, use the buttons under it, or scroll over the board, to look back through the moves:
 
@@ -62,7 +62,7 @@ Editing a card keeps its progress, and deleting it removes the progress. To chan
 2. Set up the position. Paste a FEN or a PGN, or place the pieces by hand. With a PGN, use **‹ ›** to pick the move the card starts from. Without one, you can press **Set** next to **Last move** and move a piece back to where it came from. That move is then played when the card opens.
 3. Add a prompt if you want one, then press **Next**.
 4. Play the line on the board, alternating between your answers and the opponent's responses. The line has to end on one of your answers.
-5. Press **Save**.
+5. Press **Save**. If the deck already has a card with the same position and moves, you are asked first.
 
 Your decks and progress are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. To back up a deck or move it to another device, press the floppy disk next to it to save it with its progress as a file, and load that file with **Import**. An imported deck is always added as a new one. Use the pencil or the trash can below a card to change or remove it. Changing the position clears the recorded line.
 
