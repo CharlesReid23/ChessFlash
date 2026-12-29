@@ -15,7 +15,15 @@ const ERASER = 'eraser'
 // of spare pieces and the eraser, and returns them laid out on the page.
 // With `origins` (a map of square -> [earlier squares]), the position can't be changed.
 // Instead, a piece can be moved back to where it came from, which calls `onTakeBack`.
-export default function BoardEditor({ fen, lastMove, onChange, origins, onTakeBack, children }) {
+export default function BoardEditor({
+  fen,
+  orientation = 'white',
+  lastMove,
+  onChange,
+  origins,
+  onTakeBack,
+  children,
+}) {
   const elementRef = useRef(null)
   const groundRef = useRef(null)
   const [brush, setBrush] = useState(null) // the piece (or eraser) that clicks put down
@@ -34,6 +42,7 @@ export default function BoardEditor({ fen, lastMove, onChange, origins, onTakeBa
     const ground = groundRef.current
     ground.set({
       fen,
+      orientation,
       lastMove,
       draggable: { deleteOnDropOff: !origins },
       movable: {
@@ -48,7 +57,7 @@ export default function BoardEditor({ fen, lastMove, onChange, origins, onTakeBa
         },
       },
     })
-  }, [fen, lastMove, placement, onChange, origins, onTakeBack])
+  }, [fen, orientation, lastMove, placement, onChange, origins, onTakeBack])
 
   // Don't keep a piece selected when switching between the two
   useEffect(() => groundRef.current.selectSquare(null), [origins])

@@ -7,8 +7,15 @@ import { useSyncExternalStore } from 'react'
 //   #/deck/<deck>/edit/<card>   changing a card
 //   #/study/<deck>              the cards that are due
 //   #/practice/<deck>/<turn>    every card, where `turn` is how many were shown before
+//   #/account                   signing in, or the account of who is signed in
+//   #/signup                    making an account
+//   #/forgot                    asking for an email to set a new password
+//   #/reset/<token>             setting it, from the link in that email
 export const paths = {
   home: () => '/',
+  account: () => '/account',
+  signUp: () => '/signup',
+  forgot: () => '/forgot',
   deck: (deck) => `/deck/${encodeURIComponent(deck)}`,
   newCard: (deck) => `/deck/${encodeURIComponent(deck)}/new`,
   editCard: (deck, card) => `/deck/${encodeURIComponent(deck)}/edit/${encodeURIComponent(card)}`,
@@ -24,6 +31,8 @@ function parse(hash) {
     return { name: 'home' } // not a valid address
   }
   const [name, deckId, action, cardId] = parts
+  if (name === 'account' || name === 'signup' || name === 'forgot') return { name }
+  if (name === 'reset') return { name, token: deckId }
   if (name === 'study') return { name, deckId }
   if (name === 'practice') return { name, deckId, turn: /^\d{1,9}$/.test(action) ? Number(action) : 0 }
   if (name === 'deck' && action === 'new') return { name: 'new', deckId }

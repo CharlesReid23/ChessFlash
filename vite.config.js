@@ -8,4 +8,6 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  // `npm run server` handles the accounts
+  server: { proxy: { '/api': 'http://localhost:3000' } },
 })

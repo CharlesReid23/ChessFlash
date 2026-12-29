@@ -1,6 +1,8 @@
 import { Chess, DEFAULT_POSITION, SQUARES } from 'chess.js'
 import { read, write } from '@lichess-org/chessground/fen'
 
+export const otherSide = (color) => (color === 'white' ? 'black' : 'white')
+
 export const START_FEN = DEFAULT_POSITION
 export const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1'
 

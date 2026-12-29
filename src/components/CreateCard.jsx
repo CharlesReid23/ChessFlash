@@ -3,6 +3,7 @@ import { Chess } from 'chess.js'
 import AnalysisLinks from './AnalysisLinks'
 import Board from './Board'
 import BoardEditor from './BoardEditor'
+import IconButton from './IconButton'
 import MoveList from './MoveList'
 import { loadCard } from '../lib/card'
 import {
@@ -11,6 +12,7 @@ import {
   editFen,
   lastMoveOrigins,
   movesToPgn,
+  otherSide,
   parsePosition,
   positionError,
   possibleCastling,
@@ -66,10 +68,16 @@ export default function CreateCard({ card, onSave, onCancel }) {
   const [saveError, setSaveError] = useState('')
   const [viewed, setViewed] = useState(null) // moves shown after clicking one, null = all
 
+  // Setting up starts from White's side, and recording from the side the card will have
+  const [setupSide, setSetupSide] = useState('white')
+  const [lineFlipped, setLineFlipped] = useState(false)
+
   const { moves, ply } = setup
   const history = moves.slice(0, ply)
   const startFen = moves.length === 0 ? setup.fen : (history.at(-1)?.after ?? moves[0].before)
   const turn = startFen.split(' ')[1]
+  const cardSide = turn === 'w' ? 'white' : 'black'
+  const lineSide = lineFlipped ? otherSide(cardSide) : cardSide
   const castling = startFen.split(' ')[2]
   const possible = possibleCastling(startFen)
   const setupError = textError || positionError(startFen)
@@ -232,7 +240,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
             <Board
               fen={live ? lineFen : latest.after}
               lastMove={latestSquares}
-              orientation={turn === 'w' ? 'white' : 'black'}
+              orientation={lineSide}
               interactive={live && promotion === null}
               onMove={handleMove}
             />
@@ -241,7 +249,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
           <AnalysisLinks
             fen={live ? lineFen : latest.after}
             moves={shown}
-            orientation={turn === 'w' ? 'white' : 'black'}
+            orientation={lineSide}
           />
         </div>
         <div>
@@ -255,6 +263,11 @@ export default function CreateCard({ card, onSave, onCancel }) {
           />
           <div className="card-tools">
             <button onClick={undo} disabled={line.length === 0 && !promotion}>Undo</button>
+            <IconButton
+              icon="flip"
+              title="Flip board"
+              onClick={() => setLineFlipped(!lineFlipped)}
+            />
           </div>
           {promotion && (
             <div className="move-controls">
@@ -274,6 +287,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
   return (
     <BoardEditor
       fen={startFen}
+      orientation={setupSide}
       lastMove={lastMove ? [lastMove.from, lastMove.to] : fenLastMove}
       origins={origins}
       onTakeBack={(move) => { setFenLastMove(move); setOrigins(null) }}
@@ -283,7 +297,7 @@ export default function CreateCard({ card, onSave, onCancel }) {
         <div className="flashcard setup">
           <div>
             <div ref={boardRef} className="board-frame">{board}</div>
-            <AnalysisLinks fen={startFen} moves={history} orientation="white" />
+            <AnalysisLinks fen={startFen} moves={history} orientation={setupSide} />
           </div>
           <div className="position-text">
             <label htmlFor="fen">FEN</label>
@@ -330,10 +344,15 @@ export default function CreateCard({ card, onSave, onCancel }) {
               </div>
             )}
             {palette}
-            <div className="setup-row">
+            <div className="setup-row four">
               <button onClick={() => setFen(START_FEN)}>Start</button>
               <button onClick={() => setFen(EMPTY_FEN)}>Empty</button>
               {eraser}
+              <IconButton
+                icon="flip"
+                title="Flip board"
+                onClick={() => setSetupSide(otherSide(setupSide))}
+              />
             </div>
             <div className="setup-row">
               <span>Turn</span>

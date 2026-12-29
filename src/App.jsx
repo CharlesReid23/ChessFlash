@@ -14,6 +14,7 @@ import {
   writeDecks,
   writeProgress,
 } from './lib/storage'
+import Account from './pages/Account'
 import Deck from './pages/Deck'
 import Done from './pages/Done'
 import Home from './pages/Home'
@@ -220,6 +221,10 @@ export default function App() {
       }}
     />
   )
+
+  if (['account', 'signup', 'forgot', 'reset'].includes(route.name)) {
+    return <Account key={route.name} route={route} />
+  }
 
   if (!deck) {
     return (

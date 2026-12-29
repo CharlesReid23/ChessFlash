@@ -5,6 +5,7 @@ import Board from './Board'
 import IconButton from './IconButton'
 import MoveList from './MoveList'
 import { loadCard } from '../lib/card'
+import { otherSide } from '../lib/position'
 import { useWheelStep } from '../lib/useWheelStep'
 import './Flashcard.css'
 
@@ -38,8 +39,10 @@ export default function Flashcard({
   const [tries, setTries] = useState([])
   const frameRef = useRef(null) // the element around the board
   const [viewed, setViewed] = useState(null) // moves shown after stepping back, null = all
+  const [flipped, setFlipped] = useState(false) // the board is turned around
 
-  const { startFen, orientation, history, line, numbered, introFen, lastMove } = loadCard(card)
+  const { startFen, orientation: ownSide, history, line, numbered, introFen, lastMove } = loadCard(card)
+  const orientation = flipped ? otherSide(ownSide) : ownSide
 
   // The card opens one move early, and then the opponent's last move is played
   const [introDone, setIntroDone] = useState(false)
@@ -222,6 +225,7 @@ export default function Flashcard({
           >
             »
           </button>
+          <IconButton icon="flip" title="Flip board" onClick={() => setFlipped(!flipped)} />
         </div>
         <div className="card-tools">
           <button onClick={onHome}>Home</button>

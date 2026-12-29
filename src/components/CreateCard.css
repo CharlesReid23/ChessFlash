@@ -47,6 +47,9 @@ textarea.text-box {
   font-family: sans-serif;
   font-size: 15px;
 }
+.setup-row.four {
+  grid-template-columns: repeat(4, 1fr);
+}
 .setup-row span {
   text-align: center;
   white-space: nowrap;

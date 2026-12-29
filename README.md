@@ -2,11 +2,11 @@
 
 Chess flashcards for studying openings, tactics and other positions. Each card shows a position, and you answer by playing the right move, or a whole sequence of moves, on the board.
 
-ChessFlash runs entirely in the browser. There is no account or server.
+It works without an account. A small server adds optional accounts.
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org/) 20.19+ or 22.12+.
+You need [Node.js](https://nodejs.org/) 24 or newer.
 
 ```sh
 git clone https://github.com/CharlesReid23/ChessFlash.git
@@ -15,12 +15,15 @@ npm install
 npm run dev
 ```
 
-Then open the address it prints, usually <http://localhost:5173>.
+Then open the address it prints, usually <http://localhost:5173>. For accounts, also run `npm run server` in a second terminal. See [Accounts](#accounts).
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the development server |
-| `npm run build` | Build for production into `dist/`, which any static web server can serve |
+| `npm run server` | Start the server for accounts, for development |
+| `npm run build` | Build the site for production into `dist/` |
+| `npm start` | Run the server for production. It also serves the site from `dist/` |
+| `npm test` | Test the server |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Check the code with Oxlint |
 
@@ -41,6 +44,7 @@ Click a move in the list, use the buttons under it, or scroll over the board, to
 | ↺ | Reset the card |
 | ‹ / › | Back / forward one move (scroll down / up) |
 | » | Go to the latest move |
+| ↑↓ | Flip the board (also when making a card) |
 
 ## Spaced repetition
 
@@ -61,6 +65,14 @@ Editing a card keeps its progress, and deleting it removes the progress. To chan
 5. Press **Save**.
 
 Your decks and progress are stored in your browser's local storage, so they stay on that browser and are lost if you clear its site data. To back up a deck or move it to another device, press the floppy disk next to it to save it with its progress as a file, and load that file with **Import**. An imported deck is always added as a new one. Use the pencil or the trash can below a card to change or remove it. Changing the position clears the recorded line.
+
+## Accounts
+
+Accounts are handled by [Better Auth](https://better-auth.com/), and kept in a SQLite database in `data/`. People can sign in with an email address and password, or with Lichess, Google, GitHub, Discord or Twitch. **Decks and progress are not saved to the account yet**, only in the browser.
+
+For development, nothing has to be set up. Emails are printed in the server's terminal instead of sent.
+
+For production, copy `.env.example` to `.env` and fill it in, then run `npm run build` and `npm start`. The server only accepts connections from the same computer, and expects Cloudflare Tunnel in front of it: limits on sign-in attempts use the address that Cloudflare passes on.
 
 ## Card format
 
@@ -98,6 +110,7 @@ src/
   pages/
     Home.jsx           The list of decks
     Deck.jsx           The cards in a deck
+    Account.jsx        Signing in, and the settings of an account
     Done.jsx           Shown when no more cards are due
   components/
     AnalysisLinks.jsx  The links below every large board
@@ -111,6 +124,7 @@ src/
     MoveList.jsx       The list of moves
   lib/
     analysis.js        Links to the Lichess and Chess.com analysis boards
+    account.js         Talks to the server about accounts
     card.js            Turns a card into a position and a line of moves
     position.js        Reads, checks and edits FEN and PGN positions
     deckFile.js        Saves a deck to a file, and reads it back
@@ -120,6 +134,13 @@ src/
     useWheelStep.js    Steps through moves with the scroll wheel
   data/
     sample-deck.json   The built-in cards in test-deck
+server/
+  index.js             Starts the server
+  app.js               The addresses it answers, and security headers
+  auth.js              Accounts and sign-in services
+  config.js            Reads the settings from .env
+  database.js          Opens the database
+  email.js             Sends emails
 ```
 
 ## Built with
@@ -127,6 +148,7 @@ src/
 - [React](https://react.dev/) and [Vite](https://vite.dev/)
 - [chessground](https://github.com/lichess-org/chessground), the Lichess board
 - [chess.js](https://github.com/jhlywa/chess.js) for the rules of chess
+- [Better Auth](https://github.com/better-auth/better-auth), [Hono](https://github.com/honojs/hono) and [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) for the server
 - [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) for the spaced repetition
 
 ## License
