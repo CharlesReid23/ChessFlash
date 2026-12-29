@@ -169,6 +169,7 @@ export default function Flashcard({
             mark={mark}
             orientation={orientation}
             interactive={live && expected !== null}
+            premovable={live && replying}
             arrows={arrows}
             onMove={handleMove}
           />

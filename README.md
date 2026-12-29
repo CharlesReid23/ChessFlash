@@ -37,7 +37,7 @@ The home page lists your decks. **Study** shows the cards that are due, **Practi
 
 Play the move you think is right. If it is, a green ✓ appears on the square, the opponent replies and you carry on until the line is finished. If it isn't, a red ✗ appears, the piece goes back after a moment, the move is marked in red, and you can try again. Press **Hint** to circle the piece to move, or **Answer** to see the move.
 
-To castle, move the king two squares, or drag it onto the rook.
+To castle, move the king two squares, or drag it onto the rook. While the opponent is about to reply, you can already make your next move. It is played after the reply, or dropped if it isn't legal then.
 
 Click a move in the list, use the buttons under it, or scroll over the board, to look back through the moves:
 
